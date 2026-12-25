@@ -86,7 +86,7 @@ coverctl is built for the agent loop (and is **not** a replacement for Go's cove
 - **Local-first.** Your source never leaves the machine. Agent calls coverctl over stdio, not over a SaaS API. No account, no upload, no third-party dependency in the agent's reach.
 - **Hardened MCP surface.** Input + output sanitization defends against prompt-injection through test-runner flags and hostile filenames in coverage profiles (Lethal Trifecta).
 
-The CLI and MCP server are MIT licensed and stay free. A hosted layer for cross-repo coverage history is on the roadmap (see [docs/strategy/monetization-decision.md](docs/strategy/monetization-decision.md)) — additive, not a paywall.
+The CLI and MCP server are Apache-2.0 licensed and stay free. A hosted layer for cross-repo coverage history is on the roadmap (see [docs/strategy/monetization-decision.md](docs/strategy/monetization-decision.md)) — additive, not a paywall.
 
 ## MCP tools
 
@@ -314,3 +314,8 @@ Managed by [Relicta](https://github.com/felixgeelhaar/relicta). Do not push `v*`
 ## Security
 
 See [SECURITY.md](SECURITY.md) for disclosure policy. MCP-input sanitization (`internal/mcp/sanitize.go`) and output canonicalization (`internal/mcp/sanitize_output.go`) are the primary defenses against prompt-injection-driven argument and content attacks; report bypasses privately.
+
+## License
+
+Licensed under the [Apache License 2.0](LICENSE). Copyright 2024-2026 Felix Geelhaar.
+Releases published under the MIT licence keep it.

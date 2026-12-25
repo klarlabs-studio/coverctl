@@ -61,6 +61,9 @@ All notable changes to `coverctl` will be documented here. Relicta manages this 
   and docs npm upgrades (astro, sharp, svgo, js-yaml, devalue).
 
 ### Changed
+- **The licence is now Apache-2.0 instead of MIT.** You may still use, change and
+  sell it freely; new are an explicit patent grant and that changed files must
+  say so. Releases published under MIT keep that licence.
 - MCP output identifiers use reversible percent-encoding instead of `?`
   replacement, so distinct names (`src/über.go` vs `src/uber.go`) stay
   distinct.
