@@ -4,6 +4,16 @@ All notable changes to `coverctl` will be documented here. Relicta manages this 
 
 ## [Unreleased]
 
+## [1.21.0] - 2026-12-26
+
+An agent can no longer get a passing check by measuring less, and it can tell
+a coverage drop it caused from debt that was there before.
+
+**Before you upgrade:** in agent mode, the default of `coverctl mcp serve`,
+`check` now refuses `testArgs`, `configPath`, `domains`, `coverageScope`,
+`fromProfile` and `incremental`. Each refusal says what to do instead. The CLI
+and `--mode=ci` still take them.
+
 ### Added
 - Canonical **system intent** (`docs/strategy/system-intent.md`) for the
   agent-native coverage-governance loop, capability-based execution,
@@ -71,6 +81,10 @@ All notable changes to `coverctl` will be documented here. Relicta manages this 
   revisions; `secrets: inherit` removed from the Go CI caller (the
   reusable workflow declares no secrets). Nox version on the reusable
   caller is pinned to 1.30.1 to match `.nox/` fingerprints.
+
+### Security
+- Built with Go 1.26.12 and `golang.org/x/net` 0.64.0, which fix GO-2026-7052,
+  -7051, -7049, -7039, -7037 and -6859 (#160).
 
 ## [1.20.0] - 2026-08-15
 
