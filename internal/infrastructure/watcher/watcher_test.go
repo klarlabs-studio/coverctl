@@ -5,7 +5,10 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
+	"testing/synctest"
 	"time"
+
+	"github.com/fsnotify/fsnotify"
 )
 
 func TestWatcherDetectsGoFileChanges(t *testing.T) {
@@ -145,51 +148,52 @@ func TestWatcherSkipsHiddenDirs(t *testing.T) {
 	}
 }
 
+// A burst whose events are each less than the debounce apart is one event, and
+// a change after a quiet period is a new one. The clock is synctest's: on a
+// slow machine real file events can lie further apart than any debounce, and
+// are then rightly two.
 func TestWatcherDebounces(t *testing.T) {
-	tmpDir := t.TempDir()
+	synctest.Test(t, func(t *testing.T) {
+		const debounce = 200 * time.Millisecond
+		files := &fsnotify.Watcher{Events: make(chan fsnotify.Event), Errors: make(chan error)}
+		w := &Watcher{watcher: files, debounce: debounce, extensions: []string{".go"}}
+		ctx, cancel := context.WithCancel(t.Context())
+		defer cancel()
+		events := w.Events(ctx)
 
-	// Debounce must be well above typical fsnotify delivery jitter so a
-	// create+write burst coalesces under CI load (the previous 100ms window
-	// with 20ms sleeps between writes could open a gap and emit twice).
-	const debounce = 200 * time.Millisecond
-
-	w, err := New(WithDebounce(debounce))
-	if err != nil {
-		t.Fatalf("new watcher: %v", err)
-	}
-	defer func() { _ = w.Close() }()
-
-	if err := w.WatchDir(tmpDir); err != nil {
-		t.Fatalf("watch dir: %v", err)
-	}
-
-	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
-	defer cancel()
-
-	events := w.Events(ctx)
-	goFile := filepath.Join(tmpDir, "test.go")
-
-	// Burst writes with no artificial delay so create/write notifications
-	// land inside a single debounce window.
-	for i := 0; i < 5; i++ {
-		if err := os.WriteFile(goFile, []byte("package main // "+string(rune('a'+i))), 0o644); err != nil {
-			t.Fatalf("write file: %v", err)
+		received := func() bool {
+			synctest.Wait()
+			select {
+			case <-events:
+				return true
+			default:
+				return false
+			}
 		}
-	}
+		change := func() { files.Events <- fsnotify.Event{Name: "test.go", Op: fsnotify.Write} }
 
-	// Wait for the coalesced event, then confirm quiet for another debounce.
-	select {
-	case <-events:
-	case <-ctx.Done():
-		t.Fatal("timeout waiting for debounced event")
-	}
+		for range 5 {
+			change()
+			time.Sleep(debounce - time.Millisecond)
+			if received() {
+				t.Fatal("event before the burst was over")
+			}
+		}
+		time.Sleep(time.Millisecond)
+		if !received() {
+			t.Fatal("no event after the burst")
+		}
+		time.Sleep(10 * debounce)
+		if received() {
+			t.Fatal("a second event for one burst")
+		}
 
-	select {
-	case <-events:
-		t.Fatal("expected a single debounced event, got a second")
-	case <-time.After(debounce + 50*time.Millisecond):
-		// Quiet period — coalescing held.
-	}
+		change()
+		time.Sleep(debounce)
+		if !received() {
+			t.Fatal("no event for a change after a quiet period")
+		}
+	})
 }
 
 func TestHasRelevantExtension(t *testing.T) {
