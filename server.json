@@ -6,52 +6,52 @@
     "url": "https://github.com/klarlabs-studio/coverctl",
     "source": "github"
   },
-  "version": "1.20.0",
+  "version": "1.21.0",
   "packages": [
     {
       "registryType": "mcpb",
-      "identifier": "https://github.com/klarlabs-studio/coverctl/releases/download/v1.20.0/coverctl-mcp-darwin-arm64.mcpb",
-      "fileSha256": "0e35ea91660508712715d374ce3c3a5cbccce4c626201eb80396596f661fe742",
+      "identifier": "https://github.com/klarlabs-studio/coverctl/releases/download/v1.21.0/coverctl-mcp-darwin-arm64.mcpb",
+      "fileSha256": "5622e59af3e937f6794cd2c685120b9c8721fec06a5fe36522fcd4b33d9e32af",
       "transport": {
         "type": "stdio"
       }
     },
     {
       "registryType": "mcpb",
-      "identifier": "https://github.com/klarlabs-studio/coverctl/releases/download/v1.20.0/coverctl-mcp-darwin-amd64.mcpb",
-      "fileSha256": "d41c1dd2555f7f4d3e62f553e9da004df34857ecc35a225f0c4692e512be7d18",
+      "identifier": "https://github.com/klarlabs-studio/coverctl/releases/download/v1.21.0/coverctl-mcp-darwin-amd64.mcpb",
+      "fileSha256": "f4a0cc99a023d321efd97ca557648eaf8fb183a84dadf4b3bdf24128b1382b28",
       "transport": {
         "type": "stdio"
       }
     },
     {
       "registryType": "mcpb",
-      "identifier": "https://github.com/klarlabs-studio/coverctl/releases/download/v1.20.0/coverctl-mcp-linux-amd64.mcpb",
-      "fileSha256": "ab30639f2aa4b417bb6cb1484bbe0c4afb3cf472f289b03f657b4e683477b9c8",
+      "identifier": "https://github.com/klarlabs-studio/coverctl/releases/download/v1.21.0/coverctl-mcp-linux-amd64.mcpb",
+      "fileSha256": "1d420ed0197d14976a10dad9cb64248b4c652045fca65ad3fe0446b214028107",
       "transport": {
         "type": "stdio"
       }
     },
     {
       "registryType": "mcpb",
-      "identifier": "https://github.com/klarlabs-studio/coverctl/releases/download/v1.20.0/coverctl-mcp-linux-arm64.mcpb",
-      "fileSha256": "9e513f88a911a8ae7c5e76bf021aa7022ed98df09fe8ab336cb5ab596e6d6ac1",
+      "identifier": "https://github.com/klarlabs-studio/coverctl/releases/download/v1.21.0/coverctl-mcp-linux-arm64.mcpb",
+      "fileSha256": "ddae728ed247be3a1cb6f8d29d255567f325e3783621c7889db7adf9c7274b0b",
       "transport": {
         "type": "stdio"
       }
     },
     {
       "registryType": "mcpb",
-      "identifier": "https://github.com/klarlabs-studio/coverctl/releases/download/v1.20.0/coverctl-mcp-windows-amd64.mcpb",
-      "fileSha256": "fa38f6d12cd90ab2929a4646565f65e07d896c750c0ea969f19d77c7feacc972",
+      "identifier": "https://github.com/klarlabs-studio/coverctl/releases/download/v1.21.0/coverctl-mcp-windows-amd64.mcpb",
+      "fileSha256": "d78cc14982f3078b87008136cb359a16d29cd938b4ceada6b6d1f5f0df96655a",
       "transport": {
         "type": "stdio"
       }
     },
     {
       "registryType": "mcpb",
-      "identifier": "https://github.com/klarlabs-studio/coverctl/releases/download/v1.20.0/coverctl-mcp-windows-arm64.mcpb",
-      "fileSha256": "890fd103b2f7bbd435a95b44a58f8bd7338922dfb8e3249afca081e42916a995",
+      "identifier": "https://github.com/klarlabs-studio/coverctl/releases/download/v1.21.0/coverctl-mcp-windows-arm64.mcpb",
+      "fileSha256": "beba13284df2fd9cf99c5fe4e03c6a7be278284b52d0170602c05dc5410d1e60",
       "transport": {
         "type": "stdio"
       }
