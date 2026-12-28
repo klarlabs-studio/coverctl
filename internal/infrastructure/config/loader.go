@@ -29,6 +29,11 @@ type fileConfig struct {
 	Merge       fileMerge       `yaml:"merge,omitempty"`
 	Integration fileIntegration `yaml:"integration,omitempty"`
 	Annotations fileAnnotations `yaml:"annotations,omitempty"`
+	Rust        fileRust        `yaml:"rust,omitempty"`
+}
+
+type fileRust struct {
+	ExcludeInlineTests bool `yaml:"exclude_inline_tests,omitempty"`
 }
 
 type fileProfile struct {
@@ -332,6 +337,7 @@ func buildAppConfig(cfg fileConfig) application.Config {
 		Annotations: application.AnnotationsConfig{
 			Enabled: cfg.Annotations.Enabled,
 		},
+		Rust: application.RustConfig{ExcludeInlineTests: cfg.Rust.ExcludeInlineTests},
 	}
 }
 
@@ -423,6 +429,11 @@ func mergeConfigs(parent, child application.Config) application.Config {
 		result.Annotations = child.Annotations
 	}
 
+	// Rust: a child can switch the setting on
+	if child.Rust.ExcludeInlineTests {
+		result.Rust = child.Rust
+	}
+
 	return result
 }
 
@@ -459,6 +470,7 @@ func Write(w io.Writer, cfg application.Config) error {
 			Profile:  cfg.Integration.Profile,
 		},
 		Annotations: fileAnnotations{Enabled: cfg.Annotations.Enabled},
+		Rust:        fileRust{ExcludeInlineTests: cfg.Rust.ExcludeInlineTests},
 	}
 	for _, d := range cfg.Policy.Domains {
 		out.Policy.Domains = append(out.Policy.Domains, fileDomain{

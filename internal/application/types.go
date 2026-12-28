@@ -296,6 +296,13 @@ type Config struct {
 	Merge       MergeConfig
 	Integration IntegrationConfig
 	Annotations AnnotationsConfig
+	Rust        RustConfig
+}
+
+// RustConfig holds what applies to Rust projects only.
+type RustConfig struct {
+	// ExcludeInlineTests leaves `#[cfg(test)] mod` blocks out of coverage.
+	ExcludeInlineTests bool
 }
 
 // ProfileConfig configures coverage profile handling.
