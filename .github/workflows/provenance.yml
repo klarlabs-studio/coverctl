@@ -22,7 +22,7 @@ jobs:
       # Pin the release so install-warden.sh skips api.github.com/releases/latest
       # (unauthenticated "latest" lookups 403 under runner rate limits). Pass the
       # token so any remaining API/download auth uses the job's contents:read scope.
-      - uses: klarlabs-studio/warden/.github/actions/warden-verify@44931297089dbbc3955649f72c9713c2d3920919 # v0.52.0
+      - uses: klarlabs-studio/warden/.github/actions/warden-verify@f507561b63c85457ed5668c2c7fde565aea8b545 # v0.57.0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
