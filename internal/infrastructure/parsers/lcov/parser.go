@@ -61,7 +61,22 @@ func (p *Parser) Parse(path string) (map[string]domain.CoverageStat, error) {
 	scanner.Buffer(make([]byte, 0, 64*1024), maxScanLineBytes)
 
 	var currentFile string
-	var covered, total int
+	var lines, summary domain.CoverageStat
+	var hasLF, hasLH bool
+
+	// LCOV producers can count lines differently in DA and LF/LH. Pick
+	// a complete pair from one source, including when a count is zero.
+	saveRecord := func() {
+		if currentFile == "" {
+			return
+		}
+		if hasLF && hasLH {
+			stats[currentFile] = summary
+		} else {
+			stats[currentFile] = lines
+		}
+		currentFile = ""
+	}
 
 	for scanner.Scan() {
 		line := strings.TrimSpace(scanner.Text())
@@ -76,42 +91,28 @@ func (p *Parser) Parse(path string) (map[string]domain.CoverageStat, error) {
 		case strings.HasPrefix(line, "SF:"):
 			// Source file - start of a new file record
 			currentFile = strings.TrimPrefix(line, "SF:")
-			covered, total = 0, 0
+			lines = domain.CoverageStat{}
+			hasLF, hasLH = false, false
 
 		case strings.HasPrefix(line, "DA:"):
 			// Data line: DA:line_number,execution_count[,checksum]
 			parts := strings.Split(strings.TrimPrefix(line, "DA:"), ",")
 			if len(parts) >= 2 {
-				total++
+				lines.Total++
 				count, _ := strconv.Atoi(parts[1])
 				if count > 0 {
-					covered++
+					lines.Covered++
 				}
 			}
 
 		case strings.HasPrefix(line, "LF:"):
-			// Lines found (total executable lines)
-			lf, _ := strconv.Atoi(strings.TrimPrefix(line, "LF:"))
-			if lf > total {
-				total = lf
-			}
+			summary.Total, hasLF = lineCount(strings.TrimPrefix(line, "LF:"))
 
 		case strings.HasPrefix(line, "LH:"):
-			// Lines hit (covered lines)
-			lh, _ := strconv.Atoi(strings.TrimPrefix(line, "LH:"))
-			if lh > covered {
-				covered = lh
-			}
+			summary.Covered, hasLH = lineCount(strings.TrimPrefix(line, "LH:"))
 
 		case line == "end_of_record":
-			// End of file record - save stats
-			if currentFile != "" {
-				stats[currentFile] = domain.CoverageStat{
-					Covered: covered,
-					Total:   total,
-				}
-			}
-			currentFile = ""
+			saveRecord()
 
 			// Branch coverage lines (BRDA, BRF, BRH) - ignored for now
 			// Function coverage lines (FN, FNDA, FNF, FNH) - ignored for now
@@ -122,15 +123,13 @@ func (p *Parser) Parse(path string) (map[string]domain.CoverageStat, error) {
 		return nil, fmt.Errorf("scan lcov file: %w", err)
 	}
 
-	// Handle case where file doesn't end with end_of_record
-	if currentFile != "" {
-		stats[currentFile] = domain.CoverageStat{
-			Covered: covered,
-			Total:   total,
-		}
-	}
-
+	saveRecord() // The final record may omit end_of_record.
 	return stats, nil
+}
+
+func lineCount(s string) (int, bool) {
+	n, err := strconv.Atoi(s)
+	return n, err == nil && n >= 0
 }
 
 // ParseAll merges multiple LCOV profiles into unified stats.

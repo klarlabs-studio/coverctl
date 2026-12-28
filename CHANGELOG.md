@@ -4,6 +4,12 @@ All notable changes to `coverctl` will be documented here. Relicta manages this 
 
 ## [Unreleased]
 
+### Fixed
+- LCOV coverage now uses the reported lines hit and lines found together
+  when both counts are present. Otherwise it counts the individual lines.
+  If the two sources disagree, a file's coverage can change by a few
+  percentage points.
+
 ## [1.21.0] - 2026-12-26
 
 An agent can no longer get a passing check by measuring less, and it can tell
