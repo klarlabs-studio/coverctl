@@ -1,0 +1,39 @@
+package domain
+
+import "testing"
+
+func TestCheckRatchet(t *testing.T) {
+	base := HistoryEntry{
+		Overall: 80,
+		Domains: map[string]DomainEntry{"core": {Covered: 800, Total: 1000, Percent: 80}},
+	}
+	for _, tc := range []struct {
+		name      string
+		covered   int
+		tolerance float64
+		wantDrop  bool
+	}{
+		{"strict", 799, 0, true},
+		{"within tolerance", 799, 0.2, false},
+		{"at tolerance", 798, 0.2, false},
+		{"beyond tolerance", 797, 0.2, true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			result := Result{Domains: []DomainResult{
+				{Domain: "core", Covered: tc.covered, Total: 1000},
+				{Domain: "new", Covered: 10, Total: 1000},
+			}}
+			if err := base.CheckRatchet(result, tc.tolerance); (err != nil) != tc.wantDrop {
+				t.Fatalf("CheckRatchet error = %v, want drop %t", err, tc.wantDrop)
+			}
+		})
+	}
+}
+
+func TestCheckRatchetLegacyRounding(t *testing.T) {
+	base := HistoryEntry{Domains: map[string]DomainEntry{"core": {Percent: 66.7}}}
+	result := Result{Domains: []DomainResult{{Domain: "core", Covered: 2, Total: 3}}}
+	if err := base.CheckRatchet(result, 0); err != nil {
+		t.Fatalf("unchanged coverage compared with a rounded baseline: %v", err)
+	}
+}

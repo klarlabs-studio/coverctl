@@ -1,7 +1,9 @@
 package application
 
 import (
+	"context"
 	"errors"
+	"strings"
 	"testing"
 
 	"go.klarlabs.de/coverctl/internal/domain"
@@ -93,5 +95,65 @@ func TestEnforceExtraGates_RatchetNoBaselinePasses(t *testing.T) {
 	store := &fakeHistoryStore{hist: domain.History{}}
 	if err := svc.EnforceExtraGates(resultAt(50), CheckOptions{Ratchet: true, HistoryStore: store}); err != nil {
 		t.Fatalf("expected no violation with an empty baseline, got %v", err)
+	}
+}
+
+func TestRatchetDetectsDomainDropDespiteOverallGain(t *testing.T) {
+	store := &fakeHistoryStore{hist: domain.History{Entries: []domain.HistoryEntry{{
+		Overall: 79,
+		Domains: map[string]domain.DomainEntry{
+			"core":  {Percent: 90},
+			"other": {Percent: 77.8},
+		},
+	}}}}
+	result := domain.Result{Passed: true, Domains: []domain.DomainResult{
+		{Domain: "core", Covered: 6, Total: 10},
+		{Domain: "other", Covered: 80, Total: 90},
+	}}
+	err := (&Service{}).EnforceExtraGates(result, CheckOptions{Ratchet: true, HistoryStore: store})
+	if err == nil || !strings.Contains(err.Error(), "core") {
+		t.Fatalf("overall rose from 79 to 86, but core dropped from 90 to 60: %v", err)
+	}
+}
+
+func TestRatchetUsesRecordedCounts(t *testing.T) {
+	cfg := Config{Version: 1, Policy: domain.Policy{Domains: []domain.Domain{{Name: "core", Match: []string{"./internal/core/..."}}}}}
+	svc := analyticsTestStack(cfg, fakeParser{stats: map[string]domain.CoverageStat{"internal/core/a.go": {Covered: 2001, Total: 2500}}})
+	store := &recordingStore{}
+	if err := svc.Record(context.Background(), RecordOptions{ProfilePath: "coverage.out"}, store); err != nil {
+		t.Fatal(err)
+	}
+	opts := CheckOptions{Ratchet: true, HistoryStore: store}
+	if err := svc.EnforceExtraGates(resultAt(80), opts); err == nil || !strings.Contains(err.Error(), "80.04") {
+		t.Fatalf("expected the drop from 80.04 to 80 despite identical rounded percentages, got %v", err)
+	}
+}
+
+func TestRatchetBranchSelectsLastMatchingRecordForGateAndDelta(t *testing.T) {
+	cfg := Config{Version: 1, Policy: domain.Policy{Domains: []domain.Domain{{Name: "core", Match: []string{"./internal/core/..."}}}}}
+	svc := analyticsTestStack(cfg, fakeParser{stats: map[string]domain.CoverageStat{"internal/core/a.go": {Covered: 8, Total: 10}}})
+	store := &fakeHistoryStore{hist: domain.History{Entries: []domain.HistoryEntry{
+		{Branch: "main", Domains: map[string]domain.DomainEntry{"core": {Percent: 70}}},
+		{Branch: "main", Domains: map[string]domain.DomainEntry{"core": {Percent: 85}}},
+		{Branch: "pr", Domains: map[string]domain.DomainEntry{"core": {Percent: 75}}},
+	}}}
+	opts := CheckOptions{Ratchet: true, RatchetBranch: "main", HistoryStore: store}
+	result, err := svc.CheckResult(context.Background(), opts)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if delta := result.Domains[0].Delta; delta == nil || *delta != -5 {
+		t.Errorf("expected delta -5 against main, got %+v", result.Domains[0])
+	}
+	if err := svc.EnforceExtraGates(result, opts); err == nil {
+		t.Error("expected a regression against main")
+	}
+	opts.RatchetBranch = ""
+	if err := svc.EnforceExtraGates(result, opts); err != nil {
+		t.Errorf("expected improvement over the last entry: %v", err)
+	}
+	opts.RatchetBranch = "missing"
+	if err := svc.EnforceExtraGates(result, opts); err == nil || !strings.Contains(err.Error(), "missing") {
+		t.Errorf("missing explicit baseline should identify the branch, got %v", err)
 	}
 }

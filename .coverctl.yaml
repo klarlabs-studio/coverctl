@@ -1,4 +1,6 @@
 version: 1
+# Compare with recorded results using check --ratchet --ratchet-branch main.
+# --ratchet-tolerance accepts percentage points and leaves the minima below unchanged.
 policy:
   default:
     min: 80

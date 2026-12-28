@@ -772,3 +772,32 @@ func TestCompletionUnknownShell(t *testing.T) {
 		t.Fatalf("expected exit 2, got %d", code)
 	}
 }
+
+func TestRunCheckRatchetOptions(t *testing.T) {
+	var out bytes.Buffer
+	var opts application.CheckOptions
+	args := []string{"coverctl", "check", "--ratchet", "--ratchet-branch", "main", "--ratchet-tolerance", "0.2"}
+	if code := Run(args, &out, &out, fakeService{checkOpts: &opts}); code != 0 {
+		t.Fatalf("ratchet options returned %d: %s", code, &out)
+	}
+	if !opts.Ratchet || opts.RatchetBranch != "main" || opts.RatchetTolerance != 0.2 || opts.HistoryStore == nil {
+		t.Fatalf("ratchet options not forwarded: %+v", opts)
+	}
+}
+
+func TestRunCheckInvalidRatchetOptions(t *testing.T) {
+	for _, args := range [][]string{
+		{"--ratchet-branch", "main"},
+		{"--ratchet-tolerance", "1"},
+		{"--ratchet-tolerance", "0"},
+		{"--ratchet", "--ratchet-branch", ""},
+		{"--ratchet", "--ratchet-tolerance", "NaN"},
+		{"--ratchet", "--ratchet-tolerance", "-0.1"},
+		{"--ratchet", "--ratchet-tolerance", "101"},
+	} {
+		var out bytes.Buffer
+		if code := Run(append([]string{"coverctl", "check"}, args...), &out, &out, fakeService{}); code != 2 {
+			t.Errorf("check %v returned %d, want usage error: %s", args, code, &out)
+		}
+	}
+}
