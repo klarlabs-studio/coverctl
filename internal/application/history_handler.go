@@ -93,7 +93,7 @@ func (h *HistoryHandler) prepareCoverageContext(ctx context.Context, cfg Config,
 		return nil, err
 	}
 
-	fileCoverage, err := h.ProfileParser.ParseAll(profiles)
+	fileCoverage, err := parseAll(h.ProfileParser, cfg, moduleRoot, profiles)
 	if err != nil {
 		return nil, err
 	}

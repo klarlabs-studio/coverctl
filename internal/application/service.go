@@ -95,7 +95,7 @@ func (s *Service) prepareCoverageContext(ctx context.Context, cfg Config, domain
 		return nil, err
 	}
 
-	fileCoverage, err := s.ProfileParser.ParseAll(profiles)
+	fileCoverage, err := parseAll(s.ProfileParser, cfg, moduleRoot, profiles)
 	if err != nil {
 		return nil, err
 	}
@@ -240,7 +240,7 @@ func (s *Service) CheckResult(ctx context.Context, opts CheckOptions) (domain.Re
 		return domain.Result{}, err
 	}
 
-	fileCoverage, err := s.ProfileParser.ParseAll(profiles)
+	fileCoverage, err := parseAll(s.ProfileParser, cfg, moduleRoot, profiles)
 	if err != nil {
 		return domain.Result{}, err
 	}
@@ -411,7 +411,7 @@ func (s *Service) ReportResult(ctx context.Context, opts ReportOptions) (domain.
 	if len(opts.MergeProfiles) > 0 {
 		profiles = append(profiles, opts.MergeProfiles...)
 	}
-	fileCoverage, err := s.ProfileParser.ParseAll(profiles)
+	fileCoverage, err := parseAll(s.ProfileParser, cfg, moduleRoot, profiles)
 	if err != nil {
 		return domain.Result{}, err
 	}
@@ -661,7 +661,7 @@ func (s *Service) Trend(ctx context.Context, opts TrendOptions, store HistorySto
 	if len(cfg.Merge.Profiles) > 0 {
 		profiles = append(profiles, cfg.Merge.Profiles...)
 	}
-	fileCoverage, err := s.ProfileParser.ParseAll(profiles)
+	fileCoverage, err := parseAll(s.ProfileParser, cfg, moduleRoot, profiles)
 	if err != nil {
 		return TrendResult{}, err
 	}
@@ -991,16 +991,11 @@ func (s *Service) Debt(ctx context.Context, opts DebtOptions) (DebtResult, error
 
 // Compare compares coverage between two profiles.
 func (s *Service) Compare(ctx context.Context, opts CompareOptions) (CompareResult, error) {
-	// Parse base profile
-	baseCoverage, err := s.ProfileParser.Parse(opts.BaseProfile)
+	baseCoverage, headCoverage, err := parseComparison(s.ProfileParser, s.ConfigLoader, func() (string, error) {
+		return s.DomainResolver.ModuleRoot(ctx)
+	}, opts)
 	if err != nil {
-		return CompareResult{}, fmt.Errorf("parse base profile: %w", err)
-	}
-
-	// Parse head profile
-	headCoverage, err := s.ProfileParser.Parse(opts.HeadProfile)
-	if err != nil {
-		return CompareResult{}, fmt.Errorf("parse head profile: %w", err)
+		return CompareResult{}, err
 	}
 
 	// Get module info for normalization

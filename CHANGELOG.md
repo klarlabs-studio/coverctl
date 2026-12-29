@@ -4,6 +4,11 @@ All notable changes to `coverctl` will be documented here. Relicta manages this 
 
 ## [Unreleased]
 
+### Added
+- `rust.exclude_inline_tests`, off by default: the lines of `#[cfg(test)] mod`
+  blocks are not counted. It needs an LCOV report and the sources it was made
+  from, and `compare` refuses while it is set.
+
 ## [1.21.0] - 2026-12-26
 
 An agent can no longer get a passing check by measuring less, and it can tell

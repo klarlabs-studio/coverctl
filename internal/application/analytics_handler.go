@@ -72,7 +72,7 @@ func (h *AnalyticsHandler) Trend(ctx context.Context, opts TrendOptions, store H
 	}
 
 	profiles := buildProfileList(opts.ProfilePath, cfg.Merge.Profiles)
-	fileCoverage, err := h.ProfileParser.ParseAll(profiles)
+	fileCoverage, err := parseAll(h.ProfileParser, cfg, moduleRoot, profiles)
 	if err != nil {
 		return TrendResult{}, err
 	}
@@ -281,14 +281,11 @@ func (h *AnalyticsHandler) Debt(ctx context.Context, opts DebtOptions) (DebtResu
 
 // Compare compares coverage between two profiles.
 func (h *AnalyticsHandler) Compare(ctx context.Context, opts CompareOptions) (CompareResult, error) {
-	baseCoverage, err := h.ProfileParser.Parse(opts.BaseProfile)
+	baseCoverage, headCoverage, err := parseComparison(h.ProfileParser, h.ConfigLoader, func() (string, error) {
+		return h.DomainResolver.ModuleRoot(ctx)
+	}, opts)
 	if err != nil {
-		return CompareResult{}, fmt.Errorf("parse base profile: %w", err)
-	}
-
-	headCoverage, err := h.ProfileParser.Parse(opts.HeadProfile)
-	if err != nil {
-		return CompareResult{}, fmt.Errorf("parse head profile: %w", err)
+		return CompareResult{}, err
 	}
 
 	moduleRoot, err := h.DomainResolver.ModuleRoot(ctx)
@@ -416,7 +413,7 @@ func (h *AnalyticsHandler) prepareCoverageContext(ctx context.Context, cfg Confi
 		return nil, err
 	}
 
-	fileCoverage, err := h.ProfileParser.ParseAll(profiles)
+	fileCoverage, err := parseAll(h.ProfileParser, cfg, moduleRoot, profiles)
 	if err != nil {
 		return nil, err
 	}
