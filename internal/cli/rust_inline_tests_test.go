@@ -2,6 +2,7 @@ package cli
 
 import (
 	"bytes"
+	"encoding/json"
 	"os"
 	"path/filepath"
 	"strings"
@@ -110,4 +111,32 @@ func TestRustInlineTestModules(t *testing.T) {
 			t.Fatalf("exit %d, want 75.0%%:\n%s", code, out)
 		}
 	})
+}
+
+// A report may name one file with and without "./", as merged reports do. Both
+// names are the same file: one entry, and both lose their test lines.
+func TestRustInlineTestModulesOneFileUnderTwoNames(t *testing.T) {
+	rustProject(t, inlineOn+"files:\n  - match: [\"src/*.rs\"]\n    min: 40\n",
+		rustReport("src/lib.rs")+rustReport("./src/lib.rs"))
+	code, out := runCoverctl(t, "check", "--from-profile", "--profile", "lcov.info", "-o", "json")
+	if code != 0 {
+		t.Fatalf("exit %d:\n%s", code, out)
+	}
+	var result struct {
+		Domains []struct{ Covered, Total int }
+		Files   []struct {
+			File           string
+			Covered, Total int
+		}
+	}
+	if err := json.Unmarshal([]byte(out), &result); err != nil {
+		t.Fatalf("%v:\n%s", err, out)
+	}
+	if len(result.Files) != 1 || result.Files[0].File != "src/lib.rs" {
+		t.Fatalf("want one entry for src/lib.rs, got %+v", result.Files)
+	}
+	// Four product lines, two covered, under each of the two names.
+	if got := result.Files[0]; got.Covered != 4 || got.Total != 8 {
+		t.Errorf("got %d of %d lines, want 4 of 8", got.Covered, got.Total)
+	}
 }

@@ -147,6 +147,8 @@ What to know before switching it on:
 - It needs an LCOV report. Another format that names Rust files is refused.
 - The sources must be the ones the report was made from. A missing file, or a
   module without its closing brace, stops the command and names it.
+- With `extends:`, a setting switched on in a parent config stays on: a child
+  config cannot switch it off.
 - Run coverctl from the project root. A file outside the directory it runs in
   is counted as the report states it.
 - For a file with a test module, coverage is counted from the report's `DA:`
