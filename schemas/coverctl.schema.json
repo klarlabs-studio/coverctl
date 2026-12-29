@@ -175,6 +175,17 @@
           "description": "Enable scanning for //coverctl: annotations in source files"
         }
       }
+    },
+    "rust": {
+      "type": "object",
+      "description": "Settings for Rust projects",
+      "properties": {
+        "exclude_inline_tests": {
+          "type": "boolean",
+          "description": "Leave the lines of #[cfg(test)] mod blocks out of coverage. Needs an LCOV report and the sources it was made from; the source must be formatted with rustfmt. compare refuses while this is set.",
+          "default": false
+        }
+      }
     }
   },
   "required": ["version", "policy"],

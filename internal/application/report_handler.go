@@ -49,7 +49,7 @@ func (h *ReportHandler) ReportResult(ctx context.Context, opts ReportOptions) (d
 		profiles = append(profiles, opts.MergeProfiles...)
 	}
 
-	fileCoverage, err := h.ProfileParser.ParseAll(profiles)
+	fileCoverage, err := parseAll(h.ProfileParser, cfg, moduleRoot, profiles)
 	if err != nil {
 		return domain.Result{}, err
 	}

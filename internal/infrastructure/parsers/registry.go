@@ -5,7 +5,9 @@ package parsers
 
 import (
 	"fmt"
+	"maps"
 	"path/filepath"
+	"strings"
 
 	"go.klarlabs.de/coverctl/internal/application"
 	"go.klarlabs.de/coverctl/internal/domain"
@@ -20,6 +22,17 @@ import (
 type Registry struct {
 	detector *detector.Detector
 	parsers  map[application.Format]application.ProfileParser
+	// excludingTests refuses reports whose test lines cannot be left out.
+	excludingTests bool
+}
+
+// ExcludingInlineTests returns a registry that does not count the inline test
+// modules of Rust files, read from under root. Only LCOV reports name the lines
+// that takes; another report that holds Rust files is refused.
+func (r *Registry) ExcludingInlineTests(root string) application.ProfileParser {
+	byFormat := maps.Clone(r.parsers)
+	byFormat[application.FormatLCOV] = lcov.New().ExcludingTestModules(root)
+	return &Registry{detector: r.detector, parsers: byFormat, excludingTests: true}
 }
 
 // NewRegistry creates a new parser registry with all supported parsers.
@@ -52,7 +65,18 @@ func (r *Registry) Parse(path string) (map[string]domain.CoverageStat, error) {
 		return nil, err
 	}
 
-	return parser.Parse(path)
+	stats, err := parser.Parse(path)
+	if err != nil {
+		return nil, err
+	}
+	if r.excludingTests && parser.Format() != application.FormatLCOV {
+		for file := range stats {
+			if strings.HasSuffix(file, ".rs") {
+				return nil, fmt.Errorf("rust.exclude_inline_tests needs an LCOV report: %s is %s and names %s", path, parser.Format(), file)
+			}
+		}
+	}
+	return stats, nil
 }
 
 // ParseAll parses multiple profiles, potentially with different formats.

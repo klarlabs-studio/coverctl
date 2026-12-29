@@ -126,6 +126,38 @@ coverctl report \
 
 ---
 
+## Rust: inline test modules
+
+A Rust file often holds its tests in a `#[cfg(test)] mod` block, and those lines
+raise the file's coverage. This setting, off by default, leaves them out:
+
+```yaml
+rust:
+  exclude_inline_tests: true
+```
+
+A block runs from `#[cfg(test)]` (or `#[cfg(all(test, ...))]`) to the closing brace of its module at the same
+indentation, as `rustfmt` writes it. Comments and strings are not read as code.
+Test modules in their own files are not found this way; exclude them by path.
+Single items marked `#[cfg(test)]` outside a module, and modules under `any(...)`
+or `not(...)`, still count.
+
+What to know before switching it on:
+
+- It needs an LCOV report. Another format that names Rust files is refused.
+- The sources must be the ones the report was made from. A missing file, or a
+  module without its closing brace, stops the command and names it.
+- With `extends:`, a setting switched on in a parent config stays on: a child
+  config cannot switch it off.
+- Run coverctl from the project root. A file outside the directory it runs in
+  is counted as the report states it.
+- For a file with a test module, coverage is counted from the report's `DA:`
+  lines; its `LF:` and `LH:` totals include the tests.
+- `compare` (and `pr-comment` with a base profile) refuses, because it does not
+  have the sources the base report was made from.
+- Figures recorded before the switch include test lines, so the first run after
+  it usually shows lower coverage. Set minimums and ratchet against new records.
+
 ## Code Annotations
 
 Enable in-code annotations to override coverage behavior:

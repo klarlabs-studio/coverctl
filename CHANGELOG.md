@@ -4,9 +4,15 @@ All notable changes to `coverctl` will be documented here. Relicta manages this 
 
 ## [Unreleased]
 
+### Added
+- `rust.exclude_inline_tests`, off by default: the lines of `#[cfg(test)] mod`
+  blocks are not counted. It needs an LCOV report and the sources it was made
+  from, and `compare` refuses while it is set.
+
 ### Fixed
 - LCOV coverage now uses the reported lines hit and lines found together
-  when both counts are present. Otherwise it counts the individual lines.
+  when both counts are present. It counts individual lines if either
+  count is missing or the file has inline Rust tests to exclude.
   If the two sources disagree, a file's coverage can change by a few
   percentage points.
 
