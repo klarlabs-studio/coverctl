@@ -12,9 +12,6 @@ import (
 // just the overall percentage.
 func (baseline HistoryEntry) CheckRatchet(result Result, tolerance float64) error {
 	if result.ChangedOnly {
-		if len(result.Domains) == 0 {
-			return nil // no measured file changed
-		}
 		// Part of a domain says nothing about the whole one.
 		baseline.Domains = nil
 	}

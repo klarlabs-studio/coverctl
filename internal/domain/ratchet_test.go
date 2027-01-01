@@ -73,7 +73,8 @@ func TestCheckRatchetOfChangedFilesComparesOnlyTheOverall(t *testing.T) {
 	if err := base.CheckRatchet(changed, 0); err == nil {
 		t.Fatal("expected the drop below the overall coverage")
 	}
-	if err := base.CheckRatchet(Result{ChangedOnly: true}, 0); err != nil {
-		t.Fatalf("no measured file changed: %v", err)
+	// Only tests changed: nothing was measured, so nothing may pass as kept.
+	if err := base.CheckRatchet(Result{ChangedOnly: true}, 0); err == nil {
+		t.Fatal("expected a failure when nothing was measured")
 	}
 }
