@@ -134,31 +134,33 @@ coverctl check --from-profile --profile coverage.out
 
 ### Text Output (default)
 
+**Policy coverage** is the measured percentage coverctl compares with
+**Required**. Any coverage printed by the test runner describes that
+runner's measurement. `--fail-under` adds a check on overall coverage across
+the domains.
+
 ```
-Domain     Coverage  Required  Status
-─────────────────────────────────────
-core         87.3%      85%    PASS
-api          81.2%      80%    PASS
-cli          76.4%      75%    PASS
-─────────────────────────────────────
-Overall      82.1%      75%    PASS
+Domain  Policy coverage  Required  Status
+core    87.3%            85.0%     PASS
+api     81.2%            80.0%     PASS
+cli     76.4%            75.0%     PASS
 ```
 
 ### JSON Output
 
 ```json
 {
-  "passed": true,
   "domains": [
     {
-      "name": "core",
-      "covered": 1234,
-      "total": 1414,
+      "domain": "core",
+      "covered": 873,
+      "total": 1000,
       "percent": 87.3,
       "required": 85,
-      "status": "pass"
+      "status": "PASS"
     }
-  ]
+  ],
+  "summary": { "pass": true }
 }
 ```
 

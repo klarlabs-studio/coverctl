@@ -10,7 +10,7 @@ This is the tutorial that builds the mental model. By the end of it
 you'll have done one full agent-loop cycle on a real repo and seen
 exactly how coverctl shows up inside Claude Code, Cursor, or Cline.
 
-If you only have 30 seconds: the loop is *agent edits → agent calls
+The loop is *agent edits → agent calls
 `coverctl check` → coverctl returns structured pass/fail → agent reads
 the failure and either fixes it or calls `suggest`/`debt` for help → re-
 runs `check` → commit*. The diagram below makes it spatial.
@@ -19,14 +19,9 @@ runs `check` → commit*. The diagram below makes it spatial.
 
 <AgentLoop />
 
-The whole loop happens inside a single agent turn. The regression that
-used to surface in CI 8 minutes later — after you'd context-switched
-away — is fixed before it ever leaves your machine.
-
 ## Walk through it once
 
-This is hands-on. About 10 minutes if you have a polyglot project and
-Claude Code (or Cursor or Cline) already installed.
+Use a project with tests and an installed MCP client.
 
 <Steps>
 
@@ -44,8 +39,8 @@ Claude Code (or Cursor or Cline) already installed.
 
    <Aside type="tip">
    Run `coverctl mcp doctor` after install to validate your setup
-   before wiring it into an agent. Six PASS/FAIL checks; takes a
-   second.
+   before wiring it into an agent. It reports which checks passed and
+   how to fix failures.
    </Aside>
 
 2. **Wire coverctl into your AI agent**

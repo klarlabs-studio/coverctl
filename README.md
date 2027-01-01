@@ -8,8 +8,6 @@ Works with **Python, TypeScript/JavaScript, Java, Rust, Go, C#, C/C++, PHP, Ruby
 
 ![MCP](https://img.shields.io/badge/MCP-server-blueviolet) ![15 languages](https://img.shields.io/badge/languages-15-teal) ![Releases](https://img.shields.io/github/v/release/klarlabs-studio/coverctl?label=release)
 
-> *"Our AI agents ship code fast, but they're blind to coverage policy while editing. We only see breakage in CI, after context is gone, and the same agent then guesses its way to a fix."*
-
 Same policy model on every language: auto-detect the runner, group paths into domains, enforce mins before commit. Mock-heavy or exotic layouts may need an explicit `domains:` block in `.coverctl.yaml`.
 
 coverctl is **not** a Go cover CLI: it is policy + MCP over each language's native coverage runner ([vs `go test -cover` / `pytest --cov`](docs/src/content/docs/compare/coverctl-vs-native.mdx)).
@@ -18,6 +16,8 @@ coverctl is **not** a Go cover CLI: it is policy + MCP over each language's nati
 
 ```bash
 brew install klarlabs-studio/tap/coverctl
+# or
+go install go.klarlabs.de/coverctl@latest
 ```
 
 Wire into Claude Code (`~/.config/claude-code/mcp.json`):
@@ -45,7 +45,7 @@ coverctl mcp doctor   # PASS/FAIL per step with remediation
 
 ## What it looks like in the agent loop
 
-*Rendered for clarity — your client may format tool-calls differently.*
+*Example session. Your client may format tool calls differently.*
 
 ```text
 You:    Add the email-validation feature to the api domain.
@@ -65,8 +65,6 @@ Claude: I'll add EmailValidator + tests under src/api/.
   I'll add cases for empty-input and malformed-domain so api meets
   the 80% threshold before we commit.
 ```
-
-The regression that used to surface in CI 8 minutes later is fixed in the same agent turn.
 
 **The agent does well:** reads `check` output verbatim, calls `suggest` to find uncovered files, calls `debt` to rank smallest fixes, re-runs `check` to confirm.
 
@@ -120,7 +118,7 @@ coverctl treats MCP traffic as untrusted in both directions, per the Lethal Trif
 - **Input boundary.** Agent mode accepts typed capabilities (`packages`, `tags`, `race`, `short`, `run`, `timeout`) and rejects arbitrary runner `testArgs` so coverctl cannot be used as a generic command-execution MCP server. Dangerous flags (`--rootdir`, `--cov-config`, `-D`, `-I`, `--require`, `--init-script`, `--node-options`, ...) are also denied as defense in depth. Agent mode cannot select an alternate policy file, filter check to a subset of domains, narrow `coverageScope` (shrinking measurement can hide untested domains), skip the test run via `fromProfile`, or use incremental check (an empty diff auto-passes); repository `.coverctl.yaml` is authoritative and verification must execute tests against the full policy. Rejection responses use a stable schema with `error_code` and agent-actionable `remediation`. CLI invocations from a human terminal are not sanitized; the human is the trust boundary there.
 - **Output boundary.** User-controlled identifiers flowing *back* to the agent (filenames in coverage profiles, domain names, package paths) are percent-encoded rather than destructively replaced, so distinct names stay distinct (`src/über.go` does not collapse into another file). Control characters, backticks, and markdown metacharacters cannot render as instructions. Prevents return-trip prompt injection through a hostile PR or attacker-named test file.
 
-coverctl is local-first. The default install transmits nothing — no telemetry, no analytics, no source data. An opt-in `--mcp-telemetry` flag emits structured tool-call events to stderr for users who want to instrument their own pipelines (format documented in [docs/design/mcp-metrics-spec.md](docs/design/mcp-metrics-spec.md)). Adversarial + happy-path evals (85+ scenarios under [internal/eval/scenarios/](internal/eval/scenarios/)) gate every release on rejection-schema integrity and prompt-injection resistance.
+coverctl is local-first. The default install transmits nothing — no telemetry, no analytics, no source data. An opt-in `--mcp-telemetry` flag emits structured tool-call events to stderr for users who want to instrument their own pipelines (format documented in [docs/design/mcp-metrics-spec.md](docs/design/mcp-metrics-spec.md)). CI runs [eval scenarios](internal/eval/scenarios/) that test normal tool use and how tools reject unsafe input.
 
 Canonical intent: [docs/strategy/system-intent.md](docs/strategy/system-intent.md).
 Full threat model + residual risk: [docs/security/mcp-threat-model.md](docs/security/mcp-threat-model.md).
@@ -211,9 +209,9 @@ exclude:
 Per-domain enforcement is the point: overall coverage hides regressions in critical paths. coverctl evaluates each domain against its own minimum and fails the build if any domain falls below. Per-language starters: [docs quick start](docs/src/content/docs/quick-start.mdx). How this differs from raw runners: [vs native coverage](docs/src/content/docs/compare/coverctl-vs-native.mdx).
 
 <details>
-<summary>Go-only footnote: why numbers can differ from plain <code>go test ./...</code></summary>
+<summary>Which coverage numbers count on Go projects?</summary>
 
-On Go projects coverctl may pass `-coverpkg` spanning configured domains so a package is credited for tests of *other* packages that exercise it. Plain `go test ./...` credits only a package's own tests — two legitimate numbers; coverctl's is usually higher. This is Go runner behavior, not the product model. Prefer `coverctl check` profiles when comparing history. `--from-profile` reports whatever the supplied profile measured.
+Go prints statement coverage for each test run. In the coverctl table, **Policy coverage** is the number compared with **Required**. coverctl can use `-coverpkg` to include statements exercised by tests in other packages and then group coverage by policy domain. Use the same profile settings when comparing runs. With `--from-profile`, coverctl uses the coverage measured in that profile.
 
 </details>
 
@@ -274,7 +272,7 @@ jobs:
       - uses: actions/checkout@v6
       - uses: actions/setup-go@v6
         with:
-          go-version: "1.25"
+          go-version-file: go.mod
       - uses: ./.github/actions/coverctl
         with:
           command: check
@@ -315,7 +313,8 @@ Architecture details for contributors: [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## Releases
 
-Managed by [Relicta](https://github.com/felixgeelhaar/relicta). Do not push `v*` tags manually.
+See the [release guide](docs/releasing.md) for what goes into the tagged
+commit and how to resume publication.
 
 ## Security
 

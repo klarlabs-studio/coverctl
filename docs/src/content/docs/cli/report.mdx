@@ -88,28 +88,24 @@ coverctl report --show-delta --history .coverage-history.json
 ### Text (default)
 
 ```
-Domain     Coverage  Required  Status
-─────────────────────────────────────
-core         87.3%      85%    PASS
-api          81.2%      80%    PASS
-cli          76.4%      75%    PASS
-─────────────────────────────────────
-Overall      82.1%      75%    PASS
+Domain  Policy coverage  Required  Status
+core    87.3%            85.0%     PASS
+api     81.2%            80.0%     PASS
+cli     76.4%            75.0%     PASS
 ```
 
 ### JSON
 
 ```json
 {
-  "passed": true,
   "domains": [
     {
-      "name": "core",
-      "covered": 1234,
-      "total": 1414,
+      "domain": "core",
+      "covered": 873,
+      "total": 1000,
       "percent": 87.3,
       "required": 85,
-      "status": "pass"
+      "status": "PASS"
     }
   ],
   "files": [
@@ -117,9 +113,12 @@ Overall      82.1%      75%    PASS
       "file": "internal/core/service.go",
       "covered": 45,
       "total": 50,
-      "percent": 90.0
+      "percent": 90.0,
+      "required": 85,
+      "status": "PASS"
     }
-  ]
+  ],
+  "summary": { "pass": true }
 }
 ```
 

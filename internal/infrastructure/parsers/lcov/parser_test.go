@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"go.klarlabs.de/coverctl/internal/application"
+	"go.klarlabs.de/coverctl/internal/domain"
 )
 
 func TestParser_Format(t *testing.T) {
@@ -120,6 +121,51 @@ end_of_record`
 	require.Len(t, stats, 1)
 	assert.Equal(t, 2, stats["src/main.py"].Covered)
 	assert.Equal(t, 4, stats["src/main.py"].Total)
+}
+
+func TestParser_Parse_LineCountsUseOneSource(t *testing.T) {
+	// The first record has more hits in DA, but more lines in LF.
+	// Each partial summary must fall back to its own DA counts.
+	content := `SF:src/mixed.rs
+DA:1,1
+DA:2,1
+LF:3
+LH:1
+end_of_record
+SF:src/only-lf.rs
+DA:1,1
+LF:9
+end_of_record
+SF:src/only-lh.rs
+DA:1,0
+LH:1
+end_of_record
+SF:src/malformed.rs
+DA:1,1
+LF:9
+LH:invalid
+end_of_record
+SF:src/empty.rs
+LF:0
+LH:0
+DA:1,1
+end_of_record
+SF:src/eof.rs
+DA:1,1
+DA:2,0
+LH:0
+LF:1`
+
+	stats, err := New().Parse(createTempFile(t, content))
+	require.NoError(t, err)
+	assert.Equal(t, map[string]domain.CoverageStat{
+		"src/mixed.rs":     {Covered: 1, Total: 3},
+		"src/only-lf.rs":   {Covered: 1, Total: 1},
+		"src/only-lh.rs":   {Covered: 0, Total: 1},
+		"src/malformed.rs": {Covered: 1, Total: 1},
+		"src/empty.rs":     {},
+		"src/eof.rs":       {Covered: 0, Total: 1},
+	}, stats)
 }
 
 func TestParser_Parse_BranchAndFunctionLines(t *testing.T) {
@@ -350,4 +396,29 @@ func createTempFile(t *testing.T, content string) string {
 	err := os.WriteFile(tmpfile, []byte(content), 0o644)
 	require.NoError(t, err)
 	return tmpfile
+}
+
+func TestParseNeverCountsMoreLinesHitThanFound(t *testing.T) {
+	for name, tc := range map[string]struct {
+		record string
+		want   domain.CoverageStat
+	}{
+		"DA lines decide":       {"DA:1,1\nDA:2,0\nDA:3,0\nLF:1\nLH:5\n", domain.CoverageStat{Covered: 1, Total: 3}},
+		"no DA lines, capped":   {"LF:4\nLH:9\n", domain.CoverageStat{Covered: 4, Total: 4}},
+		"a usable pair is kept": {"DA:1,1\nLF:4\nLH:2\n", domain.CoverageStat{Covered: 2, Total: 4}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			path := filepath.Join(t.TempDir(), "lcov.info")
+			if err := os.WriteFile(path, []byte("SF:a.go\n"+tc.record+"end_of_record\n"), 0o600); err != nil {
+				t.Fatal(err)
+			}
+			stats, err := New().Parse(path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got := stats["a.go"]; got != tc.want {
+				t.Fatalf("got %+v, want %+v", got, tc.want)
+			}
+		})
+	}
 }
