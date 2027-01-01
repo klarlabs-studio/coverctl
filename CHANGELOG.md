@@ -4,10 +4,20 @@ All notable changes to `coverctl` will be documented here. Relicta manages this 
 
 ## [Unreleased]
 
+## [1.22.0] - 2026-12-29
+
+Rust coverage can now leave out the test modules that sit inside source files.
+Nothing changes unless you switch it on.
+
 ### Added
 - `rust.exclude_inline_tests`, off by default: the lines of `#[cfg(test)] mod`
   blocks are not counted. It needs an LCOV report and the sources it was made
-  from, and `compare` refuses while it is set.
+  from, and `compare` refuses while it is set. A config that `extends:` one with
+  the setting on cannot switch it off.
+
+### Changed
+- Dependency updates: two pinned workflow actions and a dependency of the docs
+  site. The program's own dependencies are unchanged.
 
 ### Fixed
 - LCOV coverage now uses the reported lines hit and lines found together
