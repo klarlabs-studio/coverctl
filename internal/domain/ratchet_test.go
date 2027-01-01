@@ -37,3 +37,28 @@ func TestCheckRatchetLegacyRounding(t *testing.T) {
 		t.Fatalf("unchanged coverage compared with a rounded baseline: %v", err)
 	}
 }
+
+func TestCheckRatchetFallsBackToOverallWhenARecordedDomainIsGone(t *testing.T) {
+	base := HistoryEntry{Overall: 80, Domains: map[string]DomainEntry{
+		"core": {Covered: 90, Total: 100, Percent: 90},
+		"api":  {Covered: 70, Total: 100, Percent: 70},
+	}}
+	for _, tc := range []struct {
+		name     string
+		domains  []DomainResult
+		wantDrop bool
+	}{
+		{"all renamed, coverage collapsed", []DomainResult{{Domain: "a", Covered: 10, Total: 200}}, true},
+		{"all renamed, coverage kept", []DomainResult{{Domain: "a", Covered: 160, Total: 200}}, false},
+		{"one renamed, coverage dropped", []DomainResult{{Domain: "core", Covered: 90, Total: 100}, {Domain: "web", Covered: 10, Total: 100}}, true},
+		{"none gone, overall is not compared", []DomainResult{
+			{Domain: "core", Covered: 90, Total: 100}, {Domain: "api", Covered: 70, Total: 100}, {Domain: "new", Covered: 0, Total: 100},
+		}, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if err := base.CheckRatchet(Result{Domains: tc.domains}, 0); (err != nil) != tc.wantDrop {
+				t.Fatalf("CheckRatchet error = %v, want drop %t", err, tc.wantDrop)
+			}
+		})
+	}
+}

@@ -157,3 +157,19 @@ func TestRatchetBranchSelectsLastMatchingRecordForGateAndDelta(t *testing.T) {
 		t.Errorf("missing explicit baseline should identify the branch, got %v", err)
 	}
 }
+
+func TestRatchetComparesOnlyTheDomainsAskedFor(t *testing.T) {
+	store := &fakeHistoryStore{hist: domain.History{Entries: []domain.HistoryEntry{{
+		Overall: 90,
+		Domains: map[string]domain.DomainEntry{"core": {Percent: 60}, "other": {Percent: 95}},
+	}}}}
+	opts := CheckOptions{Ratchet: true, HistoryStore: store, Domains: []string{"core"}}
+	kept := domain.Result{Passed: true, Domains: []domain.DomainResult{{Domain: "core", Covered: 6, Total: 10}}}
+	if err := (&Service{}).EnforceExtraGates(kept, opts); err != nil {
+		t.Fatalf("core kept its coverage and the other domain was not asked for: %v", err)
+	}
+	dropped := domain.Result{Passed: true, Domains: []domain.DomainResult{{Domain: "core", Covered: 5, Total: 10}}}
+	if err := (&Service{}).EnforceExtraGates(dropped, opts); err == nil {
+		t.Fatal("expected the drop in core")
+	}
+}

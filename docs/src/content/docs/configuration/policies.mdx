@@ -96,7 +96,7 @@ Prevent coverage regression:
 coverctl check --ratchet
 ```
 
-Each domain is compared with its own coverage in the last recorded entry. A gain in one domain cannot offset a drop in another. Domains missing from that entry still have to meet policy. With no history, the first run has no baseline to compare against.
+Each domain is compared with its own coverage in the last recorded entry. A gain in one domain cannot offset a drop in another. Domains missing from that entry still have to meet policy. If a recorded domain was renamed or removed, the overall coverage must not drop either. With no history, the first run has no baseline to compare against.
 
 Use `--ratchet-branch main` with `--ratchet` to select the last entry saved by `coverctl record --branch main`. An explicit branch must have a record. In CI, make the history file from the default branch available to the check and pass its path with `--history`.
 

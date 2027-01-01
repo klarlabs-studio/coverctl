@@ -6,21 +6,19 @@ import (
 )
 
 // CheckRatchet compares like-named domains. New domains still have to
-// meet policy, but have no previous measurement to regress from.
+// meet policy, but have no previous measurement to regress from. When a
+// recorded domain is gone, renamed or removed, nothing of its own is left to
+// compare, so the overall coverage must not drop either. Older histories have
+// just the overall percentage.
 func (baseline HistoryEntry) CheckRatchet(result Result, tolerance float64) error {
-	if len(baseline.Domains) == 0 {
-		// Older histories can have just the overall percentage.
-		if current := result.OverallPercent(); coverageDropped(baseline.Overall, current, tolerance) {
-			return fmt.Errorf("coverage decreased from %.1f%% to %.1f%% (--ratchet prevents regression)", baseline.Overall, current)
-		}
-		return nil
-	}
 	var regressions []error
+	gone := len(baseline.Domains)
 	for _, d := range result.Domains {
 		prev, ok := baseline.Domains[d.Domain]
 		if !ok {
 			continue
 		}
+		gone--
 		// Match the precision of old records so a rounded-up baseline
 		// cannot report a regression when the counts haven't changed.
 		before, now := prev.Percent, d.Stat().PercentRounded()
@@ -30,6 +28,11 @@ func (baseline HistoryEntry) CheckRatchet(result Result, tolerance float64) erro
 		}
 		if coverageDropped(before, now, tolerance) {
 			regressions = append(regressions, fmt.Errorf("ratchet: domain %q coverage decreased from %.12g%% to %.12g%% (tolerance %g points)", d.Domain, before, now, tolerance))
+		}
+	}
+	if len(baseline.Domains) == 0 || gone > 0 {
+		if current := result.OverallPercent(); coverageDropped(baseline.Overall, current, tolerance) {
+			regressions = append(regressions, fmt.Errorf("coverage decreased from %.1f%% to %.1f%% (--ratchet prevents regression)", baseline.Overall, current))
 		}
 	}
 	return errors.Join(regressions...)

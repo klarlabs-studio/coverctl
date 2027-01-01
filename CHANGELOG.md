@@ -4,6 +4,13 @@ All notable changes to `coverctl` will be documented here. Relicta manages this 
 
 ## [Unreleased]
 
+### Added
+- `check --ratchet` compares each domain with its own recorded coverage, so a
+  gain in one cannot hide a drop in another. When a recorded domain was renamed
+  or removed, the overall coverage must not drop either. `--ratchet-branch`
+  picks the baseline, `--ratchet-tolerance` allows a drop of that many
+  percentage points (#174).
+
 ## [1.22.0] - 2026-12-29
 
 Rust coverage can now leave out the test modules that sit inside source files.

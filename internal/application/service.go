@@ -368,7 +368,17 @@ func (s *Service) EnforceExtraGates(result domain.Result, opts CheckOptions) err
 			return fmt.Errorf("ratchet: cannot load coverage history: %w", err)
 		}
 		if baseline := hist.LatestEntry(); baseline != nil {
-			return baseline.CheckRatchet(result, opts.RatchetTolerance)
+			// A domain that was not asked for is not gone.
+			selected := *baseline
+			if len(opts.Domains) > 0 && len(baseline.Domains) > 0 {
+				selected.Domains = make(map[string]domain.DomainEntry, len(opts.Domains))
+				for _, name := range opts.Domains {
+					if entry, ok := baseline.Domains[name]; ok {
+						selected.Domains[name] = entry
+					}
+				}
+			}
+			return selected.CheckRatchet(result, opts.RatchetTolerance)
 		}
 	}
 	return nil
