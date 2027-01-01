@@ -84,7 +84,9 @@ func (p *Parser) Parse(path string) (map[string]domain.CoverageStat, error) {
 		if currentFile == "" {
 			return
 		}
-		if hasLF && hasLH && len(tests) == 0 {
+		if hasLF && hasLH && len(tests) == 0 && (summary.Covered <= summary.Total || lines.Total == 0) {
+			// More lines hit than found is no usable pair, and never above 100%.
+			summary.Covered = min(summary.Covered, summary.Total)
 			stats[currentFile] = summary
 		} else {
 			stats[currentFile] = lines

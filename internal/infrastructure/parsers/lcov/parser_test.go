@@ -397,3 +397,28 @@ func createTempFile(t *testing.T, content string) string {
 	require.NoError(t, err)
 	return tmpfile
 }
+
+func TestParseNeverCountsMoreLinesHitThanFound(t *testing.T) {
+	for name, tc := range map[string]struct {
+		record string
+		want   domain.CoverageStat
+	}{
+		"DA lines decide":       {"DA:1,1\nDA:2,0\nDA:3,0\nLF:1\nLH:5\n", domain.CoverageStat{Covered: 1, Total: 3}},
+		"no DA lines, capped":   {"LF:4\nLH:9\n", domain.CoverageStat{Covered: 4, Total: 4}},
+		"a usable pair is kept": {"DA:1,1\nLF:4\nLH:2\n", domain.CoverageStat{Covered: 2, Total: 4}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			path := filepath.Join(t.TempDir(), "lcov.info")
+			if err := os.WriteFile(path, []byte("SF:a.go\n"+tc.record+"end_of_record\n"), 0o600); err != nil {
+				t.Fatal(err)
+			}
+			stats, err := New().Parse(path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got := stats["a.go"]; got != tc.want {
+				t.Fatalf("got %+v, want %+v", got, tc.want)
+			}
+		})
+	}
+}
