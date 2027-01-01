@@ -40,11 +40,25 @@ func terminal(f *os.File) bool {
 	return isatty.IsTerminal(f.Fd()) || isatty.IsCygwinTerminal(f.Fd())
 }
 
+type noReleaseCheck struct{}
+
+// quietly is ctx for a run the caller asked to be quiet, or to behave as in CI:
+// it asks about no release and says nothing of one.
+func quietly(ctx context.Context, global GlobalOptions) context.Context {
+	if global.IsQuiet() {
+		return context.WithValue(ctx, noReleaseCheck{}, true)
+	}
+	return ctx
+}
+
 // releaseNotice is what is known about a newer release, for version and doctor
 // and mcp doctor alone: never while coverctl measures or checks, and never in
 // the MCP server.
 func releaseNotice(ctx context.Context) releasecheck.Result {
 	unchecked := releasecheck.Result{Status: releasecheck.NotChecked}
+	if ctx.Value(noReleaseCheck{}) != nil {
+		return unchecked
+	}
 	switch strings.ToLower(strings.TrimSpace(os.Getenv("COVERCTL_UPDATE_CHECK"))) {
 	case "off", "false", "0":
 		return unchecked

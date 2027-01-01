@@ -198,7 +198,7 @@ requests carry nothing about you, your machine or your project, and only version
 numbers are taken from the answers.
 
 **When.** At most once a day, and only from `coverctl version` or
-`coverctl mcp doctor` run by a person at a terminal: never in CI or a git hook,
+`coverctl mcp doctor` run by a person at a terminal: never in CI, with `--ci` or `--quiet`, or in a git hook,
 never while coverage is measured or checked, and never by `mcp serve`. The
 answer is kept in your user cache directory (`coverctl/release-check.json`),
 never in your project. Without a network, or when the answer is slow or

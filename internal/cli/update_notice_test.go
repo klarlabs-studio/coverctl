@@ -115,6 +115,23 @@ func TestVersion_AsksWithAConfigThatSaysNothing(t *testing.T) {
 	}
 }
 
+// A run asked to be quiet, or to behave as in CI, asks nothing and prints no
+// notice.
+func TestQuietAndCIRunsAskNothing(t *testing.T) {
+	for _, flag := range []string{"-q", "--quiet", "--ci"} {
+		t.Run(flag, func(t *testing.T) {
+			r, _ := releasedAtTerminal(t)
+			t.Chdir(t.TempDir())
+			_, errb := coverctl(flag, "version")
+			out, _ := coverctl(flag, "version", "--json")
+			_, derr := coverctl(flag, "mcp", "doctor")
+			if strings.Contains(errb+derr, "is out") || r.asked != 0 || !strings.Contains(out, `"update_check":{"status":"not_checked"}`) {
+				t.Errorf("%q %q %q, %d requests", errb, out, derr, r.asked)
+			}
+		})
+	}
+}
+
 // mcp doctor says it too, on stderr, and writes nothing into the project.
 func TestMCPDoctor_SaysANewerRelease(t *testing.T) {
 	releasedAtTerminal(t)

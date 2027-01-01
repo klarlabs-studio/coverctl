@@ -50,7 +50,6 @@ func detectMCPMode() mcp.Mode {
 // runMCP implements `coverctl mcp <subcommand>`.
 func runMCP(ctx context.Context, args []string, stdout, stderr io.Writer, svc Service, global GlobalOptions) int {
 	_ = svc
-	_ = global
 	if len(args) < 1 {
 		fmt.Fprintln(stderr, "Usage: coverctl mcp <subcommand>")
 		fmt.Fprintln(stderr, "Subcommands: serve, doctor")
@@ -58,7 +57,7 @@ func runMCP(ctx context.Context, args []string, stdout, stderr io.Writer, svc Se
 	}
 	switch args[0] {
 	case "doctor":
-		return runMCPDoctor(ctx, args[1:], stdout, stderr)
+		return runMCPDoctor(quietly(ctx, global), args[1:], stdout, stderr)
 	case "serve":
 		fs := flag.NewFlagSet("mcp serve", flag.ContinueOnError)
 		fs.Usage = func() { commandHelp("mcp", stderr) }

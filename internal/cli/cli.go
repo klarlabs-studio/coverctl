@@ -159,7 +159,7 @@ func Run(args []string, stdout, stderr io.Writer, svc Service) int {
 
 	switch cmd {
 	case "version":
-		return runVersion(ctx, cmdArgs, stdout, stderr)
+		return runVersion(quietly(ctx, global), cmdArgs, stdout, stderr)
 	case "help":
 		if len(cmdArgs) < 1 {
 			usage(stdout)
