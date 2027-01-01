@@ -20,24 +20,29 @@ Works on macOS and Linux. Same binary runs the CLI and the MCP server (`coverctl
 
 ## Alternative: install from source with Go
 
-If you already have Go 1.25+ on your machine, or you prefer source installs:
+For source installs, use the Go version required by the release.
+The current requirement is in [go.mod](https://github.com/klarlabs-studio/coverctl/blob/main/go.mod).
 
 ```bash
 go install go.klarlabs.de/coverctl@latest
 ```
 
-This installs the latest release to your `$GOPATH/bin` directory. Go is **not** required for coverctl itself if you use the Homebrew binary — only for Go project coverage.
+This installs the latest release to `$GOBIN` if set, or `$GOPATH/bin` otherwise.
+Prebuilt binaries are also available on the [latest release page](https://github.com/klarlabs-studio/coverctl/releases/latest).
 
 ## Requirements
 
 - **Git** (for diff-based coverage features)
-- For Go project coverage: Go 1.20+ in the project under test
+- For Go project coverage: the Go toolchain required by the project under test
 - For other languages: their native test runner (pytest, nyc/c8, cargo-llvm-cov, JaCoCo, etc.) — coverctl invokes it for you
 
 ## Install a Specific Version
 
+Choose a tag from [GitHub Releases](https://github.com/klarlabs-studio/coverctl/releases)
+and replace `vX.Y.Z` with that tag.
+
 ```bash
-go install go.klarlabs.de/coverctl@v1.20.0
+go install go.klarlabs.de/coverctl@vX.Y.Z
 ```
 
 ## Verify Installation
@@ -46,10 +51,10 @@ go install go.klarlabs.de/coverctl@v1.20.0
 coverctl version
 ```
 
-You should see output like:
+The first line shows the installed version.
 
 ```
-coverctl v1.13.0 (40be00f) built 2026-03-01
+coverctl version vX.Y.Z
 ```
 
 ## Shell Completions

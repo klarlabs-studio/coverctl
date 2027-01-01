@@ -4,6 +4,10 @@ All notable changes to `coverctl` will be documented here. Relicta manages this 
 
 ## [Unreleased]
 
+### Fixed
+- Check release metadata and changelog notes before publishing, and label the
+  coverage that counts toward policy in the terminal.
+
 ## [1.22.0] - 2026-12-29
 
 Rust coverage can now leave out the test modules that sit inside source files.

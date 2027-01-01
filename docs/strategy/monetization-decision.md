@@ -28,7 +28,7 @@ review).
 
 ### Option A — Pure OSS + Sponsorship
 
-**Mechanism.** Apache/MIT license. GitHub Sponsors, OpenCollective, or
+**Mechanism.** Apache-2.0 license. GitHub Sponsors, OpenCollective, or
 similar. Optional feature donations from companies that adopt heavily.
 
 **Pros.**
@@ -49,7 +49,7 @@ path.
 
 ### Option B — Open Core (paid hosted history + team dashboards)
 
-**Mechanism.** CLI and MCP server remain Apache/MIT. Paid hosted layer
+**Mechanism.** The CLI and MCP server are Apache-2.0. The paid hosted layer
 (SaaS) provides:
 - Coverage history persistence beyond local `.coverctl/history/`
 - Team dashboards aggregating multiple repos
@@ -158,8 +158,7 @@ Core) as the primary monetization path. Defer Options C and D.**
 
 - Not a roadmap for Stage 2 implementation. That happens when the trigger
   fires and goes through normal roady planning.
-- Not a license change. Core remains Apache/MIT. Open-core boundary is
-  drawn at the *hosted* layer, not at CLI features.
+- The CLI and MCP server are Apache-2.0. Paid features are in the hosted layer.
 - Not a commitment to never accept enterprise inbound. If a Stage 4 deal
   walks in early, it gets evaluated case-by-case. The decision rule is
   about where to *invest* maintainer time proactively.

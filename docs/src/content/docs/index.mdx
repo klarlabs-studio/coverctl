@@ -25,12 +25,6 @@ import AgentLoop from '../../components/AgentLoop.astro';
 
 </div>
 
-<div class="hero-supplement">
-
-> *"Our AI agents ship code fast, but they're blind to coverage policy while editing. We only see breakage in CI, after context is gone, and the same agent then guesses its way to a fix."*
-
-</div>
-
 Works with **all sorts of languages** — Python, TypeScript/JavaScript, Java, Rust, Go, C#, C/C++, PHP, Ruby, Swift, Dart, Scala, Elixir, Shell — same domains and MCP tools. Mock-heavy or exotic layouts may need an explicit `domains:` block — see [trust calibration](/coverctl/quick-start/#where-coverctl-works-best-and-where-it-may-need-adjustments).
 
 coverctl is **not** `go tool cover` or a Go-only cover CLI — it is policy + MCP over each language's native runner. See [coverctl vs native commands](/coverctl/compare/coverctl-vs-native/).
@@ -38,7 +32,7 @@ coverctl is **not** `go tool cover` or a Go-only cover CLI — it is policy + MC
 ---
 
 <span class="eyebrow">What it looks like</span>
-## A real agent session
+## An example agent session
 
 After `coverctl mcp serve` is wired into Claude Code. *Rendered for clarity — your client may format tool-calls differently.*
 
@@ -71,8 +65,6 @@ Claude: I'll add EmailValidator + tests under src/api/.
 
 </figure>
 
-The regression that used to surface in CI 8 minutes later is fixed in the same agent turn.
-
 <Aside type="caution" title="Watch for these agent failure modes">
 
 - **Threshold lowering as a "fix"** — agents proposing edits to `.coverctl.yaml` to drop a domain's `min:`. That's not a fix.
@@ -89,7 +81,7 @@ coverctl returns deterministic structured signals; the agent's *fix* still needs
 
 | Today | Why it fails for agent-edited code |
 |---|---|
-| **Red-CI agent loop** (status quo) | Agent edits → tests fail in CI 8 minutes later → context lost. coverctl: feedback in seconds, in the same turn. |
+| **Wait for CI** | The agent can run coverctl while editing and recheck after adding tests. |
 | **Codecov / Coveralls dashboards** | Post-merge visibility for humans. coverctl: pre-commit signal for agents. |
 | **Native runners** (`go test -cover`, `pytest --cov`, `nyc`, …) | Substrate only — one language, no domain policy, no MCP. coverctl **uses** them; it does not replace Go cover or become a Go-cover wrapper. [Comparison →](/coverctl/compare/coverctl-vs-native/) |
 

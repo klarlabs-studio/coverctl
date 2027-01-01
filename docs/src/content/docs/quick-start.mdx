@@ -25,7 +25,7 @@ coverctl from a terminal or from an AI agent later.
 ## Prerequisites
 
 - A project with tests in any [supported language](#supported-languages)
-- For Go projects: Go 1.25 or later installed (other languages use their native test runners)
+- For Go projects: the Go toolchain required by the project under test
 - coverctl installed ([Installation Guide](/coverctl/installation/))
 
 :::note[Language Auto-Detection]
@@ -118,10 +118,10 @@ Calibrate expectations before you start.
    exactly what to do next:
 
    ```
-   Domain  Coverage  Required  Status
-   core    87.3%     85.0%     PASS
-   api     72.1%     80.0%     FAIL (-7.9%)
-   cli     76.4%     75.0%     PASS
+   Domain  Policy coverage  Required  Status
+   core    87.3%            85.0%     PASS
+   api     72.1%            80.0%     FAIL (-7.9%)
+   cli     76.4%            75.0%     PASS
 
    ✗ 1 of 3 domains below threshold.
      → coverctl suggest api    show uncovered files in failing domain
@@ -131,10 +131,10 @@ Calibrate expectations before you start.
    When every domain passes, the footer points at the next step:
 
    ```
-   Domain  Coverage  Required  Status
-   core    87.3%     85.0%     PASS
-   api     81.2%     80.0%     PASS
-   cli     76.4%     75.0%     PASS
+   Domain  Policy coverage  Required  Status
+   core    87.3%            85.0%     PASS
+   api     81.2%            80.0%     PASS
+   cli     76.4%            75.0%     PASS
 
    ✓ All 3 domain(s) pass.
      → coverctl record         save coverage baseline for next run

@@ -59,9 +59,9 @@ func writeText(w io.Writer, result domain.Result) error {
 	}
 
 	if hasDeltas {
-		_, _ = fmt.Fprintln(tw, "Domain\tCoverage\tDelta\tRequired\tStatus")
+		_, _ = fmt.Fprintln(tw, "Domain\tPolicy coverage\tDelta\tRequired\tStatus")
 	} else {
-		_, _ = fmt.Fprintln(tw, "Domain\tCoverage\tRequired\tStatus")
+		_, _ = fmt.Fprintln(tw, "Domain\tPolicy coverage\tRequired\tStatus")
 	}
 
 	colorize := colorEnabled(w)
@@ -121,7 +121,7 @@ func writeText(w io.Writer, result domain.Result) error {
 	if len(result.Files) > 0 {
 		fmt.Fprintln(w, "\nFile rules:")
 		ftw := tabwriter.NewWriter(w, 0, 4, 2, ' ', 0)
-		_, _ = fmt.Fprintln(ftw, "File\tCoverage\tRequired\tStatus")
+		_, _ = fmt.Fprintln(ftw, "File\tPolicy coverage\tRequired\tStatus")
 		colorize := colorEnabled(w)
 		passStyle := lipgloss.NewStyle().Foreground(lipgloss.Color("#16A34A")).Bold(true)
 		failStyle := lipgloss.NewStyle().Foreground(lipgloss.Color("#DC2626")).Bold(true)
