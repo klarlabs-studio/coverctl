@@ -92,6 +92,10 @@ policy:
       match:
         - "./internal/infrastructure/badge/..."
       min: 90
+    - name: releasecheck
+      match:
+        - "./internal/infrastructure/releasecheck/..."
+      min: 80
     - name: providers
       match:
         - "./internal/infrastructure/github/..."

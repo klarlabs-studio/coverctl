@@ -159,8 +159,7 @@ func Run(args []string, stdout, stderr io.Writer, svc Service) int {
 
 	switch cmd {
 	case "version":
-		printVersion(stdout)
-		return 0
+		return runVersion(ctx, cmdArgs, stdout, stderr)
 	case "help":
 		if len(cmdArgs) < 1 {
 			usage(stdout)
@@ -425,7 +424,7 @@ Commands:
 
 Other:
   help        Show help for a command
-  version     Show version information
+  version     Show version information, and whether a newer release is out
   completion  Generate shell completion scripts
 
 Version: %s

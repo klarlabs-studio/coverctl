@@ -52,6 +52,8 @@ func runMCPDoctor(ctx context.Context, args []string, stdout, stderr io.Writer) 
 		return 2
 	}
 
+	defer printReleaseNotice(ctx, stderr) // after the checks, whatever they found
+
 	steps := []doctorStep{
 		{name: "binary on PATH", run: stepBinaryOnPath},
 		{name: "working-directory markers", run: stepWorkingDirMarkers},
