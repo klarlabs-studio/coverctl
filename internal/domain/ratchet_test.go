@@ -62,3 +62,18 @@ func TestCheckRatchetFallsBackToOverallWhenARecordedDomainIsGone(t *testing.T) {
 		})
 	}
 }
+
+func TestCheckRatchetOfChangedFilesComparesOnlyTheOverall(t *testing.T) {
+	base := HistoryEntry{Overall: 50, Domains: map[string]DomainEntry{"core": {Covered: 90, Total: 100, Percent: 90}}}
+	changed := Result{ChangedOnly: true, Domains: []DomainResult{{Domain: "core", Covered: 6, Total: 10}}}
+	if err := base.CheckRatchet(changed, 0); err != nil {
+		t.Fatalf("one changed file was compared with its whole domain: %v", err)
+	}
+	changed.Domains[0].Covered = 4
+	if err := base.CheckRatchet(changed, 0); err == nil {
+		t.Fatal("expected the drop below the overall coverage")
+	}
+	if err := base.CheckRatchet(Result{ChangedOnly: true}, 0); err != nil {
+		t.Fatalf("no measured file changed: %v", err)
+	}
+}

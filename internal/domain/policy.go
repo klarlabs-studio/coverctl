@@ -166,6 +166,10 @@ type Result struct {
 	Files    []FileResult   `json:"files,omitempty"`
 	Passed   bool           `json:"passed"`
 	Warnings []string       `json:"warnings,omitempty"`
+
+	// ChangedOnly says that only changed files were measured (diff.enabled), so
+	// a domain here is not the whole domain a record holds.
+	ChangedOnly bool `json:"-"`
 }
 
 // OverallPercent calculates the overall coverage percentage across all domains.

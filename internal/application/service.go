@@ -259,7 +259,7 @@ func (s *Service) CheckResult(ctx context.Context, opts CheckOptions) (domain.Re
 	}
 	filteredCoverage := filterCoverageByFiles(normalizedCoverage, changedFiles)
 	if cfg.Diff.Enabled && len(filteredCoverage) == 0 {
-		result := domain.Result{Passed: true}
+		result := domain.Result{Passed: true, ChangedOnly: true}
 		result.Warnings = []string{"no files matched diff-based coverage check"}
 		return result, nil
 	}
@@ -278,6 +278,7 @@ func (s *Service) CheckResult(ctx context.Context, opts CheckOptions) (domain.Re
 		policy.Domains = filterPolicyDomains(policy.Domains, domainCoverage)
 	}
 	result := domain.Evaluate(policy, domainCoverage)
+	result.ChangedOnly = cfg.Diff.Enabled
 	result.Warnings = domainOverlapWarnings(domainDirs)
 	result.Warnings = append(result.Warnings,
 		unmatchedPackageWarnings(filteredCoverage, domainDirs, cfg.Exclude, moduleRoot, modulePath, annotations, enumeratePackageFiles(ctx, s.DomainResolver))...)
@@ -377,6 +378,9 @@ func (s *Service) EnforceExtraGates(result domain.Result, opts CheckOptions) err
 						selected.Domains[name] = entry
 					}
 				}
+				if len(selected.Domains) == 0 {
+					return nil // all of them are new: nothing to regress from
+				}
 			}
 			return selected.CheckRatchet(result, opts.RatchetTolerance)
 		}
@@ -466,7 +470,7 @@ func (s *Service) ReportResult(ctx context.Context, opts ReportOptions) (domain.
 	}
 	filteredCoverage := filterCoverageByFiles(normalizedCoverage, changedFiles)
 	if diffCfg.Enabled && len(filteredCoverage) == 0 {
-		result := domain.Result{Passed: true}
+		result := domain.Result{Passed: true, ChangedOnly: true}
 		result.Warnings = []string{"no files matched diff-based coverage check"}
 		return result, nil
 	}
@@ -485,6 +489,7 @@ func (s *Service) ReportResult(ctx context.Context, opts ReportOptions) (domain.
 		policy.Domains = filterPolicyDomains(policy.Domains, domainCoverage)
 	}
 	result := domain.Evaluate(policy, domainCoverage)
+	result.ChangedOnly = diffCfg.Enabled
 	result.Warnings = domainOverlapWarnings(domainDirs)
 	result.Warnings = append(result.Warnings,
 		unmatchedPackageWarnings(filteredCoverage, domainDirs, cfg.Exclude, moduleRoot, modulePath, annotations, enumeratePackageFiles(ctx, s.DomainResolver))...)

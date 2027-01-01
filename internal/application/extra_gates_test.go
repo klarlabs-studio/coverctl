@@ -172,4 +172,9 @@ func TestRatchetComparesOnlyTheDomainsAskedFor(t *testing.T) {
 	if err := (&Service{}).EnforceExtraGates(dropped, opts); err == nil {
 		t.Fatal("expected the drop in core")
 	}
+	opts.Domains = []string{"new"}
+	added := domain.Result{Passed: true, Domains: []domain.DomainResult{{Domain: "new", Covered: 5, Total: 10}}}
+	if err := (&Service{}).EnforceExtraGates(added, opts); err != nil {
+		t.Fatalf("a new domain has nothing to regress from: %v", err)
+	}
 }
