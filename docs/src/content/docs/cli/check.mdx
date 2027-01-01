@@ -32,10 +32,12 @@ coverctl check [flags]
 | Flag | Description |
 |------|-------------|
 | `--fail-under N` | Fail if overall coverage is below N percent |
-| `--ratchet` | Fail if coverage decreases from previous recorded value |
+| `--ratchet` | Fail on coverage regressions in individual domains |
+| `--ratchet-branch NAME` | Use the last record on this branch for the ratchet and deltas |
+| `--ratchet-tolerance N` | Allow a drop of up to N percentage points (0–100, default 0) |
 | `--validate` | Validate config file without running tests |
 | `--show-delta` | Show coverage change from previous run |
-| `--history` | History file path for delta display |
+| `--history` | History file for deltas and the ratchet |
 
 ### Build/Test Flags
 
@@ -79,8 +81,8 @@ coverctl check -d core -d api
 # Fail if coverage below 80%
 coverctl check --fail-under 80
 
-# Prevent coverage regression
-coverctl check --ratchet
+# Compare each domain with the last record from main
+coverctl check --ratchet --ratchet-branch main --ratchet-tolerance 0.2
 
 # JSON output for parsing
 coverctl check -o json --ci

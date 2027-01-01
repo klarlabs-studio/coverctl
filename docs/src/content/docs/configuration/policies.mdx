@@ -96,7 +96,13 @@ Prevent coverage regression:
 coverctl check --ratchet
 ```
 
-Fails if current coverage is lower than the last recorded value.
+Each domain is compared with its own coverage in the last recorded entry. A gain in one domain cannot offset a drop in another. Domains missing from that entry still have to meet policy. If a recorded domain was renamed or removed, the overall coverage must not drop either. With no history, the first run has no baseline to compare against.
+
+Use `--ratchet-branch main` with `--ratchet` to select the last entry saved by `coverctl record --branch main`. An explicit branch must have a record. In CI, make the history file from the default branch available to the check and pass its path with `--history`.
+
+Use `--ratchet-tolerance 0.2` to allow a drop from 80% to 79.8% but reject 79.7%. Tolerance is measured in percentage points and defaults to zero. Domain minima and `--fail-under` still apply.
+
+New records retain covered and total statement counts. Older entries that store only percentages use one-decimal comparisons. Overall-only entries retain the overall check.
 
 ### Combined
 

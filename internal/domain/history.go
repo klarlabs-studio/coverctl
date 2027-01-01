@@ -15,6 +15,8 @@ type HistoryEntry struct {
 type DomainEntry struct {
 	Name    string  `json:"name"`
 	Percent float64 `json:"percent"`
+	Covered int     `json:"covered,omitempty"`
+	Total   int     `json:"total,omitempty"`
 	Min     float64 `json:"min"`
 	Status  Status  `json:"status"`
 }

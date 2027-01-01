@@ -23,10 +23,12 @@ func runCheck(ctx context.Context, args []string, stdout, stderr io.Writer, svc 
 	fs.Var(profile, "profile", "Coverage profile output path")
 	fs.Var(profile, "p", "Coverage profile output path (shorthand)")
 	fromProfile := fs.Bool("from-profile", false, "Use existing coverage profile instead of running tests")
-	historyPath := fs.String("history", "", "History file path for delta display")
+	historyPath := fs.String("history", "", "History file for deltas and the ratchet")
 	showDelta := fs.Bool("show-delta", false, "Show coverage change from previous run")
 	failUnder := fs.Float64("fail-under", 0, "Fail if overall coverage is below this percentage")
-	ratchet := fs.Bool("ratchet", false, "Fail if coverage decreases from previous recorded value")
+	ratchet := fs.Bool("ratchet", false, "Fail if coverage decreases in a recorded domain")
+	ratchetBranch := fs.String("ratchet-branch", "", "Compare with the last record on this branch")
+	ratchetTolerance := fs.Float64("ratchet-tolerance", 0, "Allowed decrease in percentage points")
 	validate := fs.Bool("validate", false, "Validate config without running tests")
 	language := fs.String("language", "", "Override language detection (python, javascript, typescript, java, rust, go, csharp, cpp, php, ruby, swift, dart, scala, elixir, shell)")
 	fs.StringVar(language, "l", "", "Override language detection (shorthand)")
@@ -47,6 +49,20 @@ func runCheck(ctx context.Context, args []string, stdout, stderr io.Writer, svc 
 
 	if err := fs.Parse(args); err != nil {
 		return 2
+	}
+
+	// Check presence as well as values. An empty CI variable must not
+	// silently select the last entry on an unrelated branch.
+	specified := make(map[string]bool)
+	fs.Visit(func(f *flag.Flag) { specified[f.Name] = true })
+	if !*ratchet && (specified["ratchet-branch"] || specified["ratchet-tolerance"]) {
+		return exitCodeWithCI(fmt.Errorf("--ratchet-branch and --ratchet-tolerance require --ratchet"), 2, stderr, global)
+	}
+	if specified["ratchet-branch"] && *ratchetBranch == "" {
+		return exitCodeWithCI(fmt.Errorf("--ratchet-branch requires a branch name"), 2, stderr, global)
+	}
+	if !(*ratchetTolerance >= 0 && *ratchetTolerance <= 100) {
+		return exitCodeWithCI(fmt.Errorf("--ratchet-tolerance must be between 0 and 100 percentage points"), 2, stderr, global)
 	}
 
 	runtimeCtx, runtimeCancel, err := withRuntimeLimit(ctx, *maxRuntime)
@@ -96,6 +112,8 @@ func runCheck(ctx context.Context, args []string, stdout, stderr io.Writer, svc 
 		opts.FailUnder = failUnder
 	}
 	opts.Ratchet = *ratchet
+	opts.RatchetBranch = *ratchetBranch
+	opts.RatchetTolerance = *ratchetTolerance
 
 	err = svc.Check(ctx, opts)
 	return exitCodeWithCI(err, 1, stderr, global)

@@ -4,6 +4,13 @@ All notable changes to `coverctl` will be documented here. Relicta manages this 
 
 ## [Unreleased]
 
+### Added
+- `check --ratchet` compares each domain with its own recorded coverage, so a
+  gain in one cannot hide a drop in another. When a recorded domain was renamed
+  or removed, the overall coverage must not drop either. `--ratchet-branch`
+  picks the baseline, `--ratchet-tolerance` allows a drop of that many
+  percentage points (#174).
+
 ### Fixed
 - LCOV coverage now uses the reported lines hit and lines found together
   when both counts are present. It counts individual lines if either

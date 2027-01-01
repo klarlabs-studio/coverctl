@@ -38,7 +38,6 @@ type CheckOptions struct {
 	Domains        []string     // Filter to specific domains (empty = all domains)
 	HistoryStore   HistoryStore // Optional: for delta calculation
 	FailUnder      *float64     // Optional: fail if overall coverage is below this threshold
-	Ratchet        bool         // Fail if coverage decreases from previous recorded value
 	BuildFlags     BuildFlags   // Build and test flags
 	Incremental    bool         // Only test packages with changed files
 	IncrementalRef string       // Git ref to compare against (default: HEAD~1)
@@ -46,6 +45,10 @@ type CheckOptions struct {
 	CoverageScope  []string     // CI/human only: narrow coverage measurement. Agent mode rejects this.
 	Language       Language     // Override language auto-detection (empty = auto)
 	FromProfile    bool         // Use existing coverage profile instead of running tests (policy still evaluates every domain)
+
+	Ratchet          bool    // Fail on regressions from the recorded baseline
+	RatchetBranch    string  // Select the last record on this branch
+	RatchetTolerance float64 // Allowed decrease in percentage points
 }
 
 type RunOnlyOptions struct {
@@ -256,7 +259,7 @@ func (s *Service) CheckResult(ctx context.Context, opts CheckOptions) (domain.Re
 	}
 	filteredCoverage := filterCoverageByFiles(normalizedCoverage, changedFiles)
 	if cfg.Diff.Enabled && len(filteredCoverage) == 0 {
-		result := domain.Result{Passed: true}
+		result := domain.Result{Passed: true, ChangedOnly: true}
 		result.Warnings = []string{"no files matched diff-based coverage check"}
 		return result, nil
 	}
@@ -275,6 +278,7 @@ func (s *Service) CheckResult(ctx context.Context, opts CheckOptions) (domain.Re
 		policy.Domains = filterPolicyDomains(policy.Domains, domainCoverage)
 	}
 	result := domain.Evaluate(policy, domainCoverage)
+	result.ChangedOnly = cfg.Diff.Enabled
 	result.Warnings = domainOverlapWarnings(domainDirs)
 	result.Warnings = append(result.Warnings,
 		unmatchedPackageWarnings(filteredCoverage, domainDirs, cfg.Exclude, moduleRoot, modulePath, annotations, enumeratePackageFiles(ctx, s.DomainResolver))...)
@@ -289,7 +293,7 @@ func (s *Service) CheckResult(ctx context.Context, opts CheckOptions) (domain.Re
 
 	// Apply deltas from history if available
 	if opts.HistoryStore != nil {
-		history, err := opts.HistoryStore.Load()
+		history, err := opts.checkHistory()
 		if err == nil {
 			applyDeltas(&result, history)
 		}
@@ -321,6 +325,24 @@ func (s *Service) Check(ctx context.Context, opts CheckOptions) error {
 	return nil
 }
 
+// checkHistory selects the same baseline for the displayed deltas and the
+// ratchet. FileStore appends records in order, regardless of commit time.
+func (opts CheckOptions) checkHistory() (domain.History, error) {
+	hist, err := opts.HistoryStore.Load()
+	if err != nil || !opts.Ratchet {
+		return hist, err
+	}
+	for i := len(hist.Entries) - 1; i >= 0; i-- {
+		if opts.RatchetBranch == "" || hist.Entries[i].Branch == opts.RatchetBranch {
+			return domain.History{Entries: hist.Entries[i : i+1]}, nil
+		}
+	}
+	if opts.RatchetBranch != "" {
+		return domain.History{}, fmt.Errorf("no recorded coverage for branch %q", opts.RatchetBranch)
+	}
+	return domain.History{}, nil
+}
+
 // EnforceExtraGates checks the overall --fail-under floor and the --ratchet
 // no-regression gate against an already-computed result. It returns a
 // descriptive error if either gate is violated, or nil otherwise.
@@ -342,16 +364,25 @@ func (s *Service) EnforceExtraGates(result domain.Result, opts CheckOptions) err
 		if opts.HistoryStore == nil {
 			return fmt.Errorf("ratchet: no coverage history store configured")
 		}
-		hist, err := opts.HistoryStore.Load()
+		hist, err := opts.checkHistory()
 		if err != nil {
 			return fmt.Errorf("ratchet: cannot load coverage history: %w", err)
 		}
-		if len(hist.Entries) > 0 {
-			previousPercent := hist.Entries[len(hist.Entries)-1].Overall
-			currentPercent := result.OverallPercent()
-			if currentPercent < previousPercent {
-				return fmt.Errorf("coverage decreased from %.1f%% to %.1f%% (--ratchet prevents regression)", previousPercent, currentPercent)
+		if baseline := hist.LatestEntry(); baseline != nil {
+			// A domain that was not asked for is not gone.
+			selected := *baseline
+			if len(opts.Domains) > 0 && len(baseline.Domains) > 0 {
+				selected.Domains = make(map[string]domain.DomainEntry, len(opts.Domains))
+				for _, name := range opts.Domains {
+					if entry, ok := baseline.Domains[name]; ok {
+						selected.Domains[name] = entry
+					}
+				}
+				if len(selected.Domains) == 0 {
+					return nil // all of them are new: nothing to regress from
+				}
 			}
+			return selected.CheckRatchet(result, opts.RatchetTolerance)
 		}
 	}
 	return nil
@@ -439,7 +470,7 @@ func (s *Service) ReportResult(ctx context.Context, opts ReportOptions) (domain.
 	}
 	filteredCoverage := filterCoverageByFiles(normalizedCoverage, changedFiles)
 	if diffCfg.Enabled && len(filteredCoverage) == 0 {
-		result := domain.Result{Passed: true}
+		result := domain.Result{Passed: true, ChangedOnly: true}
 		result.Warnings = []string{"no files matched diff-based coverage check"}
 		return result, nil
 	}
@@ -458,6 +489,7 @@ func (s *Service) ReportResult(ctx context.Context, opts ReportOptions) (domain.
 		policy.Domains = filterPolicyDomains(policy.Domains, domainCoverage)
 	}
 	result := domain.Evaluate(policy, domainCoverage)
+	result.ChangedOnly = diffCfg.Enabled
 	result.Warnings = domainOverlapWarnings(domainDirs)
 	result.Warnings = append(result.Warnings,
 		unmatchedPackageWarnings(filteredCoverage, domainDirs, cfg.Exclude, moduleRoot, modulePath, annotations, enumeratePackageFiles(ctx, s.DomainResolver))...)
@@ -785,6 +817,8 @@ func (s *Service) RecordWithWarnings(ctx context.Context, opts RecordOptions, st
 		domainEntries[domainName] = domain.DomainEntry{
 			Name:    domainName,
 			Percent: percent,
+			Covered: stat.Covered,
+			Total:   stat.Total,
 			Min:     min,
 			Status:  status,
 		}

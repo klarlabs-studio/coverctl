@@ -58,6 +58,8 @@ func (h *HistoryHandler) Record(ctx context.Context, opts RecordOptions, store H
 		domainEntries[domainName] = domain.DomainEntry{
 			Name:    domainName,
 			Percent: percent,
+			Covered: stat.Covered,
+			Total:   stat.Total,
 			Min:     min,
 			Status:  status,
 		}

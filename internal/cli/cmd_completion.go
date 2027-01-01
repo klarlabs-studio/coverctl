@@ -70,7 +70,7 @@ _coverctl() {
             ;;
     esac
 
-    COMPREPLY=( $(compgen -W "-c --config -p --profile -d --domain -o --output -f --force -h --help -q --quiet --no-color --ci --uncovered --diff --merge --show-delta --history --fail-under --ratchet --validate --tags --race --short -v --run --timeout --max-runtime --test-arg" -- ${cur}) )
+    COMPREPLY=( $(compgen -W "-c --config -p --profile -d --domain -o --output -f --force -h --help -q --quiet --no-color --ci --uncovered --diff --merge --show-delta --history --fail-under --ratchet --ratchet-branch --ratchet-tolerance --validate --tags --race --short -v --run --timeout --max-runtime --test-arg" -- ${cur}) )
 }
 complete -F _coverctl coverctl`
 
@@ -134,7 +134,9 @@ _coverctl() {
                         '--show-delta[Show coverage change from previous run]' \
                         '--history[History file path]:file:_files -g "*.json"' \
                         '--fail-under[Fail if coverage below threshold]:percent:' \
-                        '--ratchet[Fail if coverage decreases]' \
+                        '--ratchet[Fail if coverage decreases in a recorded domain]' \
+                        '--ratchet-branch[Select the baseline branch]:branch:' \
+                        '--ratchet-tolerance[Allowed decrease in percentage points]:points:' \
                         '--validate[Validate config without running tests]' \
                         '--tags[Build tags]:tags:' \
                         '--race[Enable race detector]' \
@@ -203,7 +205,9 @@ complete -c coverctl -l merge -d "Merge additional coverage profile" -r -F
 complete -c coverctl -l show-delta -d "Show coverage change from previous run"
 complete -c coverctl -l history -d "History file path" -r -F
 complete -c coverctl -l fail-under -d "Fail if coverage below threshold" -r
-complete -c coverctl -l ratchet -d "Fail if coverage decreases"
+complete -c coverctl -l ratchet -d "Fail if coverage decreases in a recorded domain"
+complete -c coverctl -l ratchet-branch -d "Select the baseline branch" -r
+complete -c coverctl -l ratchet-tolerance -d "Allowed decrease in percentage points" -r
 complete -c coverctl -l validate -d "Validate config without running tests"
 complete -c coverctl -l tags -d "Build tags (e.g., integration,e2e)" -r
 complete -c coverctl -l race -d "Enable race detector"

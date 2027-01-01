@@ -149,6 +149,10 @@ The CLI is the substrate behind the MCP server; humans can use it directly.
 
 Global flags: `-q/--quiet`, `--no-color`, `--ci` (combines quiet + GitHub Actions annotations).
 
+### Compare domain coverage with a baseline
+
+Run `coverctl record --branch main` after measuring coverage on main. With that history file available on a pull request, `coverctl check --ratchet --ratchet-branch main --ratchet-tolerance 0.2` fails if any matching domain drops by more than 0.2 percentage points. The default tolerance is zero. New domains still have to meet their configured minimum.
+
 ### Test-execution flags
 
 `check`, `run`, `record` accept toolchain flags forwarded to the underlying test runner:

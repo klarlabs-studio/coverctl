@@ -27,9 +27,11 @@ Flags:
   -o, --output string    Output format: text|json|html|brief (default "text")
                          Use 'brief' for single-line LLM/agent-optimized output
       --show-delta       Show coverage change from previous run
-      --history string   History file path for delta display
+      --history string   History file for deltas and the ratchet
       --fail-under N     Fail if overall coverage is below N percent
-      --ratchet          Fail if coverage decreases from previous recorded value
+      --ratchet          Fail if coverage decreases in a recorded domain
+      --ratchet-branch string  Compare with the last record on this branch
+      --ratchet-tolerance N    Allow a decrease of N percentage points (default 0)
       --validate         Validate config file without running tests
 
 Build/Test Flags:
@@ -46,7 +48,7 @@ Examples:
   coverctl check
   coverctl check -c custom.yaml
   coverctl check --fail-under 80
-  coverctl check --ratchet
+  coverctl check --ratchet --ratchet-branch main --ratchet-tolerance 0.2
   coverctl check --validate
   coverctl check --from-profile --profile coverage.out
   coverctl check --tags integration
