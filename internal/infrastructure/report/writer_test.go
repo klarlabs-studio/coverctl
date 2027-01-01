@@ -28,6 +28,36 @@ func TestWriteText(t *testing.T) {
 	}
 }
 
+func TestWriteTextLabelsPolicyCoverage(t *testing.T) {
+	delta := 1.0
+	for _, tt := range []struct {
+		name  string
+		delta *float64
+	}{
+		{name: "without delta"},
+		{name: "with delta", delta: &delta},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			var buf bytes.Buffer
+			res := domain.Result{
+				Domains: []domain.DomainResult{{
+					Domain: "api", Percent: 71, Required: 80, Status: domain.StatusFail, Delta: tt.delta,
+				}},
+				Files: []domain.FileResult{{
+					File: "api/handler.go", Percent: 75, Required: 85, Status: domain.StatusFail,
+				}},
+			}
+			if err := (Writer{}).Write(&buf, res, application.OutputText); err != nil {
+				t.Fatalf("write: %v", err)
+			}
+			output := buf.String()
+			if strings.Count(output, "Policy coverage") != 2 {
+				t.Fatalf("expected the domain and file tables to label policy coverage, got:\n%s", output)
+			}
+		})
+	}
+}
+
 func TestWriteJSON(t *testing.T) {
 	buf := new(bytes.Buffer)
 	res := domain.Result{Passed: false}

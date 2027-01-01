@@ -9,7 +9,7 @@ Thank you for your interest in contributing to coverctl! This guide will help yo
 
 ### Prerequisites
 
-- Go 1.25 or later
+- The Go version listed in [go.mod](https://github.com/klarlabs-studio/coverctl/blob/main/go.mod)
 - Git
 - Make (optional)
 
@@ -71,7 +71,7 @@ func TestNewFeature(t *testing.T) {
 ./coverctl check
 ```
 
-Maintain ≥80% coverage.
+Meet the coverage minimum for each domain in `.coverctl.yaml`.
 
 ### 5. Commit Changes
 
@@ -194,12 +194,9 @@ func (m *mockRunner) Run(ctx context.Context, opts RunOptions) (string, error) {
 
 ## Release Process
 
-Releases are automated via Relicta:
-
-1. Commits to `main` trigger version analysis
-2. Conventional commits determine version bump
-3. Tags are created automatically
-4. GitHub releases include binaries for all platforms
+Follow the [release guide](https://github.com/klarlabs-studio/coverctl/blob/main/docs/releasing.md).
+The tagged commit must contain the release notes in `CHANGELOG.md` and the
+matching version in `server.json`.
 
 ## Getting Help
 

@@ -47,8 +47,8 @@ coverctl protects the agent edit loop. Common pairing:
 
 Coveralls reports a single coverage number. coverctl rejects that
 framing entirely — overall coverage hides regressions in critical
-paths. A 90 % overall number with auth at 40 % is a project that
-will fail in production. coverctl evaluates each domain against its
+paths. Overall coverage can be 90% while coverage in auth is 40%.
+coverctl evaluates each domain against its
 own threshold and fails the build if any domain drops below.
 
 If you need per-domain governance, Coveralls is the wrong tool. If

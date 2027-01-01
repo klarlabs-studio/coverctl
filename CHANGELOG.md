@@ -10,6 +10,8 @@ All notable changes to `coverctl` will be documented here. Relicta manages this 
   count is missing or the file has inline Rust tests to exclude.
   If the two sources disagree, a file's coverage can change by a few
   percentage points (#173).
+- Check release metadata and changelog notes before publishing, and label the
+  coverage that counts toward policy in the terminal.
 
 ## [1.22.0] - 2026-12-29
 
