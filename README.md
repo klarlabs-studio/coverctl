@@ -181,6 +181,41 @@ coverctl record
 
 If a step fails: `coverctl detect --dry-run` previews `init` output; `coverctl check -o json` surfaces structured failure detail; `coverctl record --commit "$(git rev-parse HEAD)" --branch "$(git rev-parse --abbrev-ref HEAD)"` provides metadata explicitly in CI.
 
+## A newer release
+
+`coverctl version` and `coverctl mcp doctor` add one line on stderr when a newer
+release is out, and say when a release in between fixes a security problem:
+
+```
+coverctl 1.5.0 is out, you have 1.4.2; a release in between fixes a security problem
+```
+
+coverctl only tells. It never downloads or installs anything.
+
+**What is asked.** Two public addresses of coverctl's repository on
+`api.github.com`: the latest release and the published security advisories. The
+requests carry nothing about you, your machine or your project, and only version
+numbers are taken from the answers.
+
+**When.** At most once a day, and only from `coverctl version` or
+`coverctl mcp doctor` run by a person at a terminal: never in CI, with `--ci` or `--quiet`, or in a git hook,
+never while coverage is measured or checked, and never by `mcp serve`. The
+answer is kept in your user cache directory (`coverctl/release-check.json`),
+never in your project. Without a network, or when the answer is slow or
+unreadable, coverctl says nothing and the command works as before. A
+development build or a prerelease is not compared.
+
+`coverctl version --json` has the same in its own field, `update_check`, with
+`status` `update_available`, `up_to_date` or `not_checked`.
+
+**Switching it off.** Set `COVERCTL_UPDATE_CHECK=off`, or put this in your own
+`coverctl/config.yaml`, under `$XDG_CONFIG_HOME` or your system's configuration
+directory (`~/.config` on Linux, `~/Library/Application Support` on macOS):
+
+```yaml
+update_check: false
+```
+
 ## Configuration
 
 `.coverctl.yaml` (schema: [`schemas/coverctl.schema.json`](schemas/coverctl.schema.json)):

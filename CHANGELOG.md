@@ -10,6 +10,13 @@ All notable changes to `coverctl` will be documented here. Relicta manages this 
   or removed, the overall coverage must not drop either. `--ratchet-branch`
   picks the baseline, `--ratchet-tolerance` allows a drop of that many
   percentage points (#174).
+- `coverctl version` and `coverctl mcp doctor` say when a newer release is out
+  ([#175](https://github.com/klarlabs-studio/coverctl/issues/175)), and when a
+  release in between fixes a security problem. At most once a day, only for a
+  person at a terminal, never in CI, a git hook, a coverage check or
+  `mcp serve`; only public release data is asked, and nothing about you is sent.
+  `COVERCTL_UPDATE_CHECK=off` or `update_check: false` in your own config
+  switches it off. `coverctl version --json` is new.
 
 ### Fixed
 - LCOV coverage now uses the reported lines hit and lines found together
