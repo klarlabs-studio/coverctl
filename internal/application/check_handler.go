@@ -129,7 +129,7 @@ func (h *CheckHandler) CheckResult(ctx context.Context, opts CheckOptions) (doma
 		return domain.Result{}, err
 	}
 
-	fileCoverage, err := h.ProfileParser.ParseAll(profiles)
+	fileCoverage, err := parseAll(h.ProfileParser, cfg, moduleRoot, profiles)
 	if err != nil {
 		return domain.Result{}, err
 	}

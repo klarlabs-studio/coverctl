@@ -235,6 +235,8 @@ merge:
   profiles: [".cover/unit.out", ".cover/integration.out"]
 annotations:
   enabled: true                      # // coverctl:ignore, // coverctl:domain=NAME
+rust:
+  exclude_inline_tests: true         # do not count #[cfg(test)] mod blocks
 ```
 
 Multi-package monorepo? Use `extends:` for inherited policies. Starting point: copy `templates/coverctl.yaml`.
