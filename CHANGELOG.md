@@ -4,6 +4,13 @@ All notable changes to `coverctl` will be documented here. Relicta manages this 
 
 ## [Unreleased]
 
+### Fixed
+- LCOV coverage now uses the reported lines hit and lines found together
+  when both counts are present. It counts individual lines if either
+  count is missing or the file has inline Rust tests to exclude.
+  If the two sources disagree, a file's coverage can change by a few
+  percentage points (#173).
+
 ## [1.22.0] - 2026-12-29
 
 Rust coverage can now leave out the test modules that sit inside source files.
@@ -18,13 +25,6 @@ Nothing changes unless you switch it on.
 ### Changed
 - Dependency updates: two pinned workflow actions and a dependency of the docs
   site. The program's own dependencies are unchanged.
-
-### Fixed
-- LCOV coverage now uses the reported lines hit and lines found together
-  when both counts are present. It counts individual lines if either
-  count is missing or the file has inline Rust tests to exclude.
-  If the two sources disagree, a file's coverage can change by a few
-  percentage points.
 
 ## [1.21.0] - 2026-12-26
 
