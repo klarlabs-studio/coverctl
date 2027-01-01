@@ -62,8 +62,7 @@ retention_30d = (repos calling `check` in week 4) / (repos calling `check` in we
 **Collection.** Aggregated from existing `RecordToolCall` events on the
 opt-in side. No new instrument needed.
 
-**Target.** ≥ 35% (best-in-class developer-tool retention is 40-50%; CLI
-adoption skews lower than SaaS).
+**Target.** ≥ 35%.
 
 **Why this matters.** One-shot users are a sign of failed PMF or wrong
 ECP. Sustained call rate is the strongest implicit value signal we have.

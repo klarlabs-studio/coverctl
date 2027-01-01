@@ -189,5 +189,6 @@ Decision meeting (you, alone or with one trusted advisor):
 - **Leading the witness.** "Don't you find it frustrating when…" — they'll agree to be polite.
 - **Pitching mid-interview.** Even one sentence corrupts the rest.
 - **Asking for features.** "What features would you want?" produces a wishlist of things they will never use. Ask about the problem, not the solution.
-- **Trusting "yes I'd pay."** Self-reported willingness-to-pay is ~30% of actual. Discount accordingly.
+- **Trusting "yes I'd pay."** Treat stated willingness to pay as an interview
+  response. Track actual purchases separately.
 - **Stopping after 3 enthusiastic interviews.** You're calibrating against the loudest, not the average. 10 is the floor.
