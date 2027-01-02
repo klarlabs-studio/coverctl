@@ -32,7 +32,7 @@ concurrency:
 
 jobs:
   ci:
-    uses: klarlabs-studio/.github/.github/workflows/go-ci.yml@2509c306271c8033f5caef30c2a793afc0669458
+    uses: klarlabs-studio/.github/.github/workflows/go-ci.yml@e4bc1891b5d3642016de9ee4db4b2edeabfda5e4
     permissions:
       contents: read
       security-events: write
@@ -40,3 +40,5 @@ jobs:
     with:
       coverage: false        # coverctl dogfoods its own gate from source (coverage.yml)
       cross-platform: false  # full suite stays on Linux; macOS/Windows smoke is platform-smoke.yml
+      # Every finding is fixed or carries its reason; the shared bar holds that.
+      nox-require-reasons: true
