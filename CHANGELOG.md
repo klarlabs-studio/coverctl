@@ -19,6 +19,8 @@ All notable changes to `coverctl` will be documented here. Relicta manages this 
   switches it off. `coverctl version --json` is new.
 
 ### Fixed
+- A zero or negative test timeout is no longer passed on to `dart test` and
+  `flutter test`; like the other runners, they now get no timeout flag.
 - LCOV coverage now uses the reported lines hit and lines found together
   when both counts are present. It counts individual lines if either
   count is missing or the file has inline Rust tests to exclude.

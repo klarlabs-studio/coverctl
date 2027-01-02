@@ -54,7 +54,10 @@ func timeoutDartValue(raw string) (string, bool) {
 	if raw == "" {
 		return "", false
 	}
-	if _, err := time.ParseDuration(raw); err == nil {
+	if dur, err := time.ParseDuration(raw); err == nil {
+		if dur <= 0 {
+			return "", false
+		}
 		return raw, true
 	}
 	if n, err := strconv.Atoi(raw); err == nil && n > 0 {
