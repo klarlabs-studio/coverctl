@@ -32,7 +32,7 @@ concurrency:
 
 jobs:
   ci:
-    uses: klarlabs-studio/.github/.github/workflows/go-ci.yml@75edaf97c1274c4036460d3895dd85f9d7dbc021
+    uses: klarlabs-studio/.github/.github/workflows/go-ci.yml@2509c306271c8033f5caef30c2a793afc0669458
     permissions:
       contents: read
       security-events: write
@@ -40,7 +40,3 @@ jobs:
     with:
       coverage: false        # coverctl dogfoods its own gate from source (coverage.yml)
       cross-platform: false  # full suite stays on Linux; macOS/Windows smoke is platform-smoke.yml
-      # Match this repo's committed nox baseline (.nox/) and go.yml pin.
-      # The reusable workflow's default nox is newer and fingerprints differ.
-      nox-version: "1.30.1"
-      nox-sha256: "e90114e9f37b038af6d2e7f603c5f40684d7a3120f4f377b8a5741aba1b031da"
