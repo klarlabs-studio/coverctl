@@ -7,9 +7,6 @@ scan:
     # go.sum: module digests look like API keys to entropy-based detectors.
     - "go.sum"
     - "**/go.sum"
-    # CI workflows: pinned commit SHAs + GITHUB_TOKEN references look like
-    # secret patterns to entropy-based rules.
-    - ".github/workflows/*.yml"
     # Documentation contains example code snippets and curl commands with
     # placeholder tokens / API keys.
     - "README.md"

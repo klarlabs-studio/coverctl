@@ -18,6 +18,132 @@
       "reason": "False positive: src is the smoke fixture's own folder (testdata/smoke/python/src), not a package to install.",
       "owner": "coverctl maintainers",
       "created_at": "2027-01-02T02:52:29.964208Z"
+    },
+    {
+      "fingerprint": "2071f1ba355b8a8d32bd2f2b29646f3e693f286984c5969fc8310f82fe8f17a9",
+      "rule_id": "IAC-018",
+      "file_path": ".github/workflows/provenance.yml",
+      "severity": "low",
+      "reason": "Intended: the provenance check is informational and does not block, as its comment says.",
+      "owner": "coverctl maintainers",
+      "created_at": "2027-01-02T02:55:57.541349Z"
+    },
+    {
+      "fingerprint": "f5beb8bff2ecfea94574e535f845072ae88ccfe1f27549cea4212f6ebbed3870",
+      "rule_id": "IAC-155",
+      "file_path": ".github/workflows/eval.yml",
+      "severity": "medium",
+      "reason": "Intended: the paid model judge runs only when someone with write access starts it and asks for it.",
+      "owner": "coverctl maintainers",
+      "created_at": "2027-01-02T02:56:16.876428Z"
+    },
+    {
+      "fingerprint": "efffd45e45bdf218052ebd23a0a2fc2295219290f6341d868fed455c871b6993",
+      "rule_id": "IAC-155",
+      "file_path": ".github/workflows/nox-remediate.yml",
+      "severity": "medium",
+      "reason": "Accepted: starting the dependency update by hand needs write access.",
+      "owner": "coverctl maintainers",
+      "created_at": "2027-01-02T02:56:16.876428Z"
+    },
+    {
+      "fingerprint": "09d79998b5c7424a284b643b53815f6c9ba525b7adfd07bbadfde073aac67c21",
+      "rule_id": "IAC-155",
+      "file_path": ".github/workflows/release.yml",
+      "severity": "medium",
+      "reason": "Accepted: repeating a release by hand needs write access, and the job refuses anything but a tag.",
+      "owner": "coverctl maintainers",
+      "created_at": "2027-01-02T02:56:16.876428Z"
+    },
+    {
+      "fingerprint": "0bd95b486f11c5ec2ca6369a2e202ace7d967c8c1a8cbe691770e9533ba9df7b",
+      "rule_id": "IAC-306",
+      "file_path": ".github/workflows/docs.yml",
+      "severity": "medium",
+      "reason": "Needed: GitHub Pages deployment uses the OIDC token; only the deploy job has it.",
+      "owner": "coverctl maintainers",
+      "created_at": "2027-01-02T02:56:40.327971Z"
+    },
+    {
+      "fingerprint": "be245a4499fe01a73e9664baf0ed8c855e243ef4da2b278bd541e113a9dfae2e",
+      "rule_id": "IAC-306",
+      "file_path": ".github/workflows/release.yml",
+      "severity": "medium",
+      "reason": "Needed: signing and the MCP Registry login use the OIDC token.",
+      "owner": "coverctl maintainers",
+      "created_at": "2027-01-02T02:56:40.327971Z"
+    },
+    {
+      "fingerprint": "8c9a05e7d0c8a05b61d4c18aefce8e2dc91a85c3456246a1c92bea30dbb416d8",
+      "rule_id": "IAC-309",
+      "file_path": ".github/workflows/ci.yml",
+      "severity": "low",
+      "reason": "Intended: a newer push replaces the run of the older one; nothing is published.",
+      "owner": "coverctl maintainers",
+      "created_at": "2027-01-02T02:56:43.500961Z"
+    },
+    {
+      "fingerprint": "035e75c0071ab4c503948a23a5833322dfbb84a337f940c2df7446ad990e08e5",
+      "rule_id": "IAC-309",
+      "file_path": ".github/workflows/coverage.yml",
+      "severity": "low",
+      "reason": "Intended: a newer push replaces the run of the older one; nothing is published.",
+      "owner": "coverctl maintainers",
+      "created_at": "2027-01-02T02:56:43.500961Z"
+    },
+    {
+      "fingerprint": "3467b761d155f03b5989576d9dd534d17ba1c9bc2fd73e4be8efe7ff82ac81d9",
+      "rule_id": "IAC-309",
+      "file_path": ".github/workflows/eval.yml",
+      "severity": "low",
+      "reason": "Intended: a newer push replaces the run of the older one; nothing is published.",
+      "owner": "coverctl maintainers",
+      "created_at": "2027-01-02T02:56:43.500961Z"
+    },
+    {
+      "fingerprint": "74092da0ef3eb24b2d16f669b5501b8a90bca756f10371e239a3f22ba88fe4e3",
+      "rule_id": "IAC-309",
+      "file_path": ".github/workflows/platform-smoke.yml",
+      "severity": "low",
+      "reason": "Intended: a newer push replaces the run of the older one; nothing is published.",
+      "owner": "coverctl maintainers",
+      "created_at": "2027-01-02T02:56:43.500961Z"
+    },
+    {
+      "fingerprint": "737b648cea6627c6b5147dda7d9d4c89989f3fbac525e9e8d919658bfec742a6",
+      "rule_id": "IAC-309",
+      "file_path": ".github/workflows/polyglot-smoke.yml",
+      "severity": "low",
+      "reason": "Intended: a newer push replaces the run of the older one; nothing is published.",
+      "owner": "coverctl maintainers",
+      "created_at": "2027-01-02T02:56:43.500961Z"
+    },
+    {
+      "fingerprint": "9e55cd281e7815118d786ac42341721a07ade6248c2305b0abd2efa35d75d80b",
+      "rule_id": "IAC-309",
+      "file_path": ".github/workflows/runners.yml",
+      "severity": "low",
+      "reason": "Intended: a newer push replaces the run of the older one; nothing is published.",
+      "owner": "coverctl maintainers",
+      "created_at": "2027-01-02T02:56:43.500961Z"
+    },
+    {
+      "fingerprint": "8378df7a1d4adb5806616a668bc89e456b48fe9b7212ca5799b5b8eddbe0ae9c",
+      "rule_id": "IAC-314",
+      "file_path": ".github/workflows/nox-remediate.yml",
+      "severity": "medium",
+      "reason": "Needed: the job opens the dependency update branch.",
+      "owner": "coverctl maintainers",
+      "created_at": "2027-01-02T02:56:45.295117Z"
+    },
+    {
+      "fingerprint": "e37e2faa5f7d812400d1323a31d22e93b710b881ea06f3b656d724454d47a8f4",
+      "rule_id": "IAC-314",
+      "file_path": ".github/workflows/release.yml",
+      "severity": "low",
+      "reason": "Needed: the job creates the release and uploads its files.",
+      "owner": "coverctl maintainers",
+      "created_at": "2027-01-02T02:56:45.295117Z"
     }
   ]
 }
