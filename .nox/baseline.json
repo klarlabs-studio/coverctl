@@ -2,102 +2,148 @@
   "schema_version": "1.0.0",
   "entries": [
     {
-      "fingerprint": "384ece37d0de3b96f92300b811ae36e69deb2011a87a03f474eb962b0bfbd637",
-      "rule_id": "IAC-193",
-      "file_path": ".github/actions/coverctl/action.yml",
-      "severity": "medium",
-      "created_at": "2026-05-03T21:06:16.449473Z"
-    },
-    {
-      "fingerprint": "a8cb042826bcf33b92030b2572c89d2d118fd9fd15d3972310936beca0196197",
-      "rule_id": "SEC-085",
-      "file_path": "scripts/update-homebrew-tap.sh",
+      "fingerprint": "fda57a348dbe45e5079d01053a47751e1cdce71b1c07d0041132058d67475f15",
+      "rule_id": "APPCFG-011",
+      "file_path": "internal/domain/policy.go",
       "severity": "high",
-      "created_at": "2026-05-03T21:06:16.449473Z"
+      "reason": "False positive: the line is FailureKindPass = \"pass\", the name of a passing result, not a password.",
+      "owner": "coverctl maintainers",
+      "created_at": "2027-01-02T02:52:11.731594Z"
     },
     {
-      "fingerprint": "7a7bd69b7e65510b1dbee147a1ac9ac5db740765abd57c960d6e6eeb0672d44a",
-      "rule_id": "SEC-163",
-      "file_path": "scripts/update-homebrew-tap.sh",
-      "severity": "medium",
-      "created_at": "2026-05-03T21:06:16.449473Z"
-    },
-    {
-      "fingerprint": "9b2eb80c33e6f02bea7834d7200396920c6f3a97d76bf44b5dd7262e44c68f89",
-      "rule_id": "SEC-505",
-      "file_path": "internal/infrastructure/autodetect/detector_test.go",
-      "severity": "high",
-      "created_at": "2026-05-03T21:06:16.449473Z"
-    },
-    {
-      "fingerprint": "ae70366bfebc8b6cdcbd748666b5a9eabc853c7c13478cea81c18dcfe805ed15",
-      "rule_id": "VULN-002",
-      "file_path": "docs/package-lock.json",
-      "severity": "critical",
-      "created_at": "2026-05-03T21:06:16.449473Z"
-    },
-    {
-      "fingerprint": "4928a116d2623b2ea5489f8036e3f77a9da860c5df7935f3ac2d129b69e6167a",
-      "rule_id": "SEC-446",
-      "file_path": "docs/strategy/monetization-decision.md",
-      "severity": "high",
-      "reason": "False positive: Cloudflare-API-Key regex matched English-prose substring 'Pure-OSS-without-sponsorship-strategy' in monetization decision doc.",
-      "created_at": "2026-05-09T10:26:48.80016Z"
-    },
-    {
-      "fingerprint": "2443b786f638c2f638ef051219dc5ace40b6fb191be3fb22905f464469306b35",
-      "rule_id": "SEC-652",
-      "file_path": "ARCHITECTURE.md",
-      "severity": "high",
-      "reason": "False positive: Jenkins-API-Token regex matched Go camelCase identifier in ARCHITECTURE.md (OpCodeModuleRootMissing / ModuleRootRemediation / remediationHintForError).",
-      "created_at": "2026-05-09T10:26:51.826454Z"
-    },
-    {
-      "fingerprint": "58678597d688e609a1089407c7e0d6aba76a45fc756327ae2e79f5427bb8372f",
-      "rule_id": "SEC-652",
-      "file_path": "ARCHITECTURE.md",
-      "severity": "high",
-      "reason": "False positive: Jenkins-API-Token regex matched Go camelCase identifier in ARCHITECTURE.md.",
-      "created_at": "2026-05-09T10:26:52.770788Z"
-    },
-    {
-      "fingerprint": "656ae4f9d5534e0812e0c12bcea8549c73a0433f928ebb93ae609e1288069069",
-      "rule_id": "SEC-652",
-      "file_path": "ARCHITECTURE.md",
-      "severity": "high",
-      "reason": "False positive: Jenkins-API-Token regex matched Go camelCase identifier in ARCHITECTURE.md.",
-      "created_at": "2026-05-09T10:26:54.055509Z"
-    },
-    {
-      "fingerprint": "fb3ae66198723bfca7e2c6d7dc4e175e57c3da8983158251be3ac464aa6d0709",
-      "rule_id": "AI-006",
-      "file_path": "internal/cli/cli.go",
-      "severity": "medium",
-      "reason": "False positive: AI-006 regex matched fmt.Fprintln in completion subcommand stdout writes (bash/zsh/fish completion strings, not LLM logs).",
-      "created_at": "2026-05-09T10:27:11.807195Z"
-    },
-    {
-      "fingerprint": "4f3da718c4275616076c6fe8dd0778e657112d1c4847fe2f1f85de4aa573da06",
-      "rule_id": "AI-006",
-      "file_path": "internal/cli/cmd_completion.go",
-      "severity": "medium",
-      "reason": "False positive: same AI-006 completion-script match as the cli.go baseline; fingerprint moved when completion helpers were extracted to cmd_completion.go.",
-      "created_at": "2026-08-15T16:15:00.000000Z"
-    },
-    {
-      "fingerprint": "b0a8cd85117b8cd70199c7ab8e8f20a02cfa3e8610856ff3a29d9a171408fbb6",
-      "rule_id": "SEC-652",
-      "file_path": "docs/src/content/docs/mcp.mdx",
-      "severity": "high",
-      "reason": "module path migration to go.klarlabs.de/coverctl (fingerprints shifted)",
-      "created_at": "2026-06-06T20:27:43.537138Z"
-    },
-    {
-      "fingerprint": "2d14980a80d78ddf31fa12030649396746b6b4c12b5fe29b08b88237c6e1d2c7",
+      "fingerprint": "7b787e9fb84c2d8829ca670661086b1e0e7b41fad9384883e71da1fd9ab1d114",
       "rule_id": "SLOP-001",
-      "file_path": "docs/src/content.config.ts",
+      "file_path": "testdata/smoke/python/tests/test_calc.py",
       "severity": "low",
-      "created_at": "2026-07-06T11:03:17.050997Z"
+      "reason": "False positive: src is the smoke fixture's own folder (testdata/smoke/python/src), not a package to install.",
+      "owner": "coverctl maintainers",
+      "created_at": "2027-01-02T02:52:29.964208Z"
+    },
+    {
+      "fingerprint": "2071f1ba355b8a8d32bd2f2b29646f3e693f286984c5969fc8310f82fe8f17a9",
+      "rule_id": "IAC-018",
+      "file_path": ".github/workflows/provenance.yml",
+      "severity": "low",
+      "reason": "Intended: the provenance check is informational and does not block, as its comment says.",
+      "owner": "coverctl maintainers",
+      "created_at": "2027-01-02T02:55:57.541349Z"
+    },
+    {
+      "fingerprint": "f5beb8bff2ecfea94574e535f845072ae88ccfe1f27549cea4212f6ebbed3870",
+      "rule_id": "IAC-155",
+      "file_path": ".github/workflows/eval.yml",
+      "severity": "medium",
+      "reason": "Intended: the paid model judge runs only when someone with write access starts it and asks for it.",
+      "owner": "coverctl maintainers",
+      "created_at": "2027-01-02T02:56:16.876428Z"
+    },
+    {
+      "fingerprint": "efffd45e45bdf218052ebd23a0a2fc2295219290f6341d868fed455c871b6993",
+      "rule_id": "IAC-155",
+      "file_path": ".github/workflows/nox-remediate.yml",
+      "severity": "medium",
+      "reason": "Accepted: starting the dependency update by hand needs write access.",
+      "owner": "coverctl maintainers",
+      "created_at": "2027-01-02T02:56:16.876428Z"
+    },
+    {
+      "fingerprint": "09d79998b5c7424a284b643b53815f6c9ba525b7adfd07bbadfde073aac67c21",
+      "rule_id": "IAC-155",
+      "file_path": ".github/workflows/release.yml",
+      "severity": "medium",
+      "reason": "Accepted: repeating a release by hand needs write access, and the job refuses anything but a tag.",
+      "owner": "coverctl maintainers",
+      "created_at": "2027-01-02T02:56:16.876428Z"
+    },
+    {
+      "fingerprint": "0bd95b486f11c5ec2ca6369a2e202ace7d967c8c1a8cbe691770e9533ba9df7b",
+      "rule_id": "IAC-306",
+      "file_path": ".github/workflows/docs.yml",
+      "severity": "medium",
+      "reason": "Needed: GitHub Pages deployment uses the OIDC token; only the deploy job has it.",
+      "owner": "coverctl maintainers",
+      "created_at": "2027-01-02T02:56:40.327971Z"
+    },
+    {
+      "fingerprint": "be245a4499fe01a73e9664baf0ed8c855e243ef4da2b278bd541e113a9dfae2e",
+      "rule_id": "IAC-306",
+      "file_path": ".github/workflows/release.yml",
+      "severity": "medium",
+      "reason": "Needed: signing and the MCP Registry login use the OIDC token.",
+      "owner": "coverctl maintainers",
+      "created_at": "2027-01-02T02:56:40.327971Z"
+    },
+    {
+      "fingerprint": "8c9a05e7d0c8a05b61d4c18aefce8e2dc91a85c3456246a1c92bea30dbb416d8",
+      "rule_id": "IAC-309",
+      "file_path": ".github/workflows/ci.yml",
+      "severity": "low",
+      "reason": "Intended: a newer push replaces the run of the older one; nothing is published.",
+      "owner": "coverctl maintainers",
+      "created_at": "2027-01-02T02:56:43.500961Z"
+    },
+    {
+      "fingerprint": "035e75c0071ab4c503948a23a5833322dfbb84a337f940c2df7446ad990e08e5",
+      "rule_id": "IAC-309",
+      "file_path": ".github/workflows/coverage.yml",
+      "severity": "low",
+      "reason": "Intended: a newer push replaces the run of the older one; nothing is published.",
+      "owner": "coverctl maintainers",
+      "created_at": "2027-01-02T02:56:43.500961Z"
+    },
+    {
+      "fingerprint": "3467b761d155f03b5989576d9dd534d17ba1c9bc2fd73e4be8efe7ff82ac81d9",
+      "rule_id": "IAC-309",
+      "file_path": ".github/workflows/eval.yml",
+      "severity": "low",
+      "reason": "Intended: a newer push replaces the run of the older one; nothing is published.",
+      "owner": "coverctl maintainers",
+      "created_at": "2027-01-02T02:56:43.500961Z"
+    },
+    {
+      "fingerprint": "74092da0ef3eb24b2d16f669b5501b8a90bca756f10371e239a3f22ba88fe4e3",
+      "rule_id": "IAC-309",
+      "file_path": ".github/workflows/platform-smoke.yml",
+      "severity": "low",
+      "reason": "Intended: a newer push replaces the run of the older one; nothing is published.",
+      "owner": "coverctl maintainers",
+      "created_at": "2027-01-02T02:56:43.500961Z"
+    },
+    {
+      "fingerprint": "737b648cea6627c6b5147dda7d9d4c89989f3fbac525e9e8d919658bfec742a6",
+      "rule_id": "IAC-309",
+      "file_path": ".github/workflows/polyglot-smoke.yml",
+      "severity": "low",
+      "reason": "Intended: a newer push replaces the run of the older one; nothing is published.",
+      "owner": "coverctl maintainers",
+      "created_at": "2027-01-02T02:56:43.500961Z"
+    },
+    {
+      "fingerprint": "9e55cd281e7815118d786ac42341721a07ade6248c2305b0abd2efa35d75d80b",
+      "rule_id": "IAC-309",
+      "file_path": ".github/workflows/runners.yml",
+      "severity": "low",
+      "reason": "Intended: a newer push replaces the run of the older one; nothing is published.",
+      "owner": "coverctl maintainers",
+      "created_at": "2027-01-02T02:56:43.500961Z"
+    },
+    {
+      "fingerprint": "8378df7a1d4adb5806616a668bc89e456b48fe9b7212ca5799b5b8eddbe0ae9c",
+      "rule_id": "IAC-314",
+      "file_path": ".github/workflows/nox-remediate.yml",
+      "severity": "medium",
+      "reason": "Needed: the job opens the dependency update branch.",
+      "owner": "coverctl maintainers",
+      "created_at": "2027-01-02T02:56:45.295117Z"
+    },
+    {
+      "fingerprint": "e37e2faa5f7d812400d1323a31d22e93b710b881ea06f3b656d724454d47a8f4",
+      "rule_id": "IAC-314",
+      "file_path": ".github/workflows/release.yml",
+      "severity": "low",
+      "reason": "Needed: the job creates the release and uploads its files.",
+      "owner": "coverctl maintainers",
+      "created_at": "2027-01-02T02:56:45.295117Z"
     }
   ]
 }

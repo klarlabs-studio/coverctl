@@ -7,9 +7,6 @@ scan:
     # go.sum: module digests look like API keys to entropy-based detectors.
     - "go.sum"
     - "**/go.sum"
-    # CI workflows: pinned commit SHAs + GITHUB_TOKEN references look like
-    # secret patterns to entropy-based rules.
-    - ".github/workflows/*.yml"
     # Documentation contains example code snippets and curl commands with
     # placeholder tokens / API keys.
     - "README.md"
@@ -25,8 +22,4 @@ scan:
     - "nox-out/"
     - "release-artifacts/"
 
-# Activate nox code-level taint SAST (source-to-sink: SSRF, injection,
-# path traversal). nox scan auto-installs (cosign-verified) + runs it.
-plugins:
-  required:
-    - nox/taint-analysis
+# Taint analysis is built into nox since 1.33.0, so no plugin is required here.
