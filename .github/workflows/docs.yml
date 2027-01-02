@@ -37,8 +37,6 @@ jobs:
 
       - name: Setup Pages
         uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6
-        with:
-          enablement: true
 
       - name: Install dependencies
         working-directory: docs
