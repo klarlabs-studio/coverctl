@@ -54,6 +54,19 @@ func TestTimeoutDartValue(t *testing.T) {
 	}
 }
 
+// Zero and negative mean no limit: nothing is passed on, in any unit.
+func TestTimeoutsRejectZeroAndNegative(t *testing.T) {
+	for name, convert := range map[string]func(string) (string, bool){
+		"seconds": timeoutSeconds, "milliseconds": timeoutMillis, "dart": timeoutDartValue,
+	} {
+		for _, raw := range []string{"0", "0s", "-2m", "-5", "00"} {
+			if got, ok := convert(raw); ok {
+				t.Errorf("%s(%q) = %q, want none", name, raw, got)
+			}
+		}
+	}
+}
+
 func TestRunnersForwardTimeoutCapability(t *testing.T) {
 	opts := application.RunOptions{BuildFlags: application.BuildFlags{Timeout: "2m"}}
 	cases := []struct {
